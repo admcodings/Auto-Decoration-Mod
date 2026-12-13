@@ -10,7 +10,7 @@
 
 namespace adm {
 
-    class DecoPopup : public geode::Popup<> {
+    class DecoPopup : public geode::Popup {
     public:
         static DecoPopup* create();
 

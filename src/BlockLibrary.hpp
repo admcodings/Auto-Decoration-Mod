@@ -11,16 +11,16 @@
 namespace adm {
 
     namespace Obj {
-        inline constexpr int SolidBlock = 211;  // full colorable tile
-        inline constexpr int BevelBlock = 915;  // inner beveled block
-        inline constexpr int LineBeam   = 1753; // crisp line / reflection / icicle
-        inline constexpr int RimLine    = 503;  // sharp border / snow cap
-        inline constexpr int GlowOrb    = 1764; // soft additive glow
-        inline constexpr int CloudPuff  = 1888; // puffy snowdrift / mist
-        inline constexpr int StarCross  = 1700; // snowflake / crystal sparkle
-        inline constexpr int HalfSlab   = 658;  // colorable half-slab fill
-        inline constexpr int Slope45    = 710;  // colorable 45-deg slope fill
-        inline constexpr int SlopeHigh  = 714;  // colorable 2x1 high slope fill
+        inline constexpr int SolidBlock = 211;
+        inline constexpr int BevelBlock = 915;
+        inline constexpr int LineBeam   = 1753;
+        inline constexpr int RimLine    = 503;
+        inline constexpr int GlowOrb    = 1764;
+        inline constexpr int CloudPuff  = 1888;
+        inline constexpr int StarCross  = 1700;
+        inline constexpr int HalfSlab   = 658;
+        inline constexpr int Slope45    = 710;
+        inline constexpr int SlopeHigh  = 714;
     }
 
     inline constexpr int LB4 = -3;
@@ -90,9 +90,6 @@ namespace adm {
         constexpr Part Fil(float s = 0.90f, Slot c = Fill) { return P(SB, 0.f, 0.f, 0.f, s, s, -2, c, LB2); }
         constexpr Part Bas(float s = 1.00f)  { return P(SB, 0.f, 0.f, 0.f, s, s, -3, Base, LB3); }
 
-        // ==============================================================
-        // 1. SNOW / GLACIAL (16 High-Detail Designs + Rich Glow)
-        // ==============================================================
         inline const std::vector<BlockDesign>& snowGlacial() {
             static const std::vector<BlockDesign> v = {
                 {"3D Layered Snowdrift", Overhang, Top, {
@@ -206,9 +203,7 @@ namespace adm {
             };
             return v;
         }
-
-        // 2. ARTEMIS 13 (16 High-Detail Designs + Rich Glow)
-        inline const std::vector<BlockDesign>& artemis13() {
+           inline const std::vector<BlockDesign>& artemis13() {
             static const std::vector<BlockDesign> v = {
                 {"Artemis Gloss Core", Solid, Any, {
                     Halo(1.30f), Outl(), Fil(0.88f),
@@ -315,6 +310,173 @@ namespace adm {
             return v;
         }
 
+        inline const std::vector<BlockDesign>& penumbral() {
+            static const std::vector<BlockDesign> v = {
+                {"Penumbral Steel Bevel", Bevel, Any, {
+                    Halo(1.20f), Bas(),
+                    P(LN, 0.f, 0.42f, 0.f, 0.94f, 0.09f, 0, Highlight, LB2),
+                    P(LN, -0.42f, 0.f, 90.f, 0.94f, 0.09f, 0, Highlight, LB2),
+                    P(LN, 0.f, -0.42f, 0.f, 0.94f, 0.09f, 0, Shadow, LB2),
+                    Fil(0.70f)
+                }},
+                {"Penumbral Rivet Plate", Panel, Any, {
+                    Halo(1.20f), Bas(), Fil(0.86f),
+                    P(LN, 0.f, 0.42f, 0.f, 0.94f, 0.08f, 1, Highlight, LB2),
+                    P(ST, -0.28f, 0.28f, 0.f, 0.16f, 0.16f, 2, Highlight, LB1),
+                    P(ST, 0.28f, 0.28f, 0.f, 0.16f, 0.16f, 2, Highlight, LB1),
+                    P(BV, 0.f, 0.f, 0.f, 0.64f, 0.64f, 0, Detail, LB2)
+                }},
+                {"Penumbral Hazard Trim", Panel, Any, {
+                    Halo(1.25f), Bas(), Fil(0.88f),
+                    P(LN, -0.24f, 0.f, 45.f, 0.74f, 0.09f, 1, Accent1, LB1),
+                    P(LN, 0.f, 0.f, 45.f, 0.74f, 0.09f, 1, Accent1, LB1),
+                    P(LN, 0.24f, 0.f, 45.f, 0.74f, 0.09f, 1, Accent1, LB1)
+                }},
+                {"Penumbral Vent Core", Core, Any, {
+                    Halo(1.25f), Bas(), Fil(0.88f),
+                    P(GL, 0.f, 0.f, 0.f, 0.80f, 0.70f, 1, Glow, LB1),
+                    P(LN, 0.f, 0.12f, 0.f, 0.70f, 0.13f, 2, Accent1, LB1),
+                    P(LN, 0.f, -0.12f, 0.f, 0.70f, 0.13f, 2, Accent1, LB1)
+                }},
+                {"Penumbral Girder", Bevel, Any, {
+                    Halo(1.20f),
+                    P(SB, 0.f, 0.24f, 0.f, 0.94f, 0.42f, 0, Base, LB2),
+                    P(SB, 0.f, -0.24f, 0.f, 0.94f, 0.42f, 0, Base, LB2),
+                    P(LN, 0.f, 0.f, 0.f, 0.90f, 0.07f, 1, Accent1, LB1),
+                    P(ST, 0.f, 0.24f, 45.f, 0.18f, 0.18f, 2, Highlight, LB1)
+                }},
+                {"Penumbral Cracked Stone", Fractured, Any, {
+                    Halo(1.20f), Bas(), Fil(0.90f),
+                    P(LN, -0.10f, 0.16f, 55.f, 0.52f, 0.05f, 1, Shadow, LB1),
+                    P(LN, 0.14f, -0.10f, -40.f, 0.46f, 0.05f, 1, Shadow, LB1),
+                    P(LN, -0.10f, 0.16f, 55.f, 0.52f, 0.02f, 2, Accent1, LB1)
+                }},
+                {"Penumbral Bolt Core", Core, Any, {
+                    Halo(1.25f), Bas(), Fil(0.84f),
+                    P(BV, 0.f, 0.f, 45.f, 0.46f, 0.46f, 1, Highlight, LB2),
+                    P(GL, 0.f, 0.f, 0.f, 0.62f, 0.62f, 2, Glow, LB1),
+                    P(ST, 0.f, 0.f, 45.f, 0.24f, 0.24f, 3, Accent1, LB1)
+                }},
+                {"Penumbral Grate Top", Panel, Top, {
+                    Halo(1.20f), Bas(), Fil(0.88f),
+                    P(LN, -0.24f, 0.f, 90.f, 0.80f, 0.07f, 1, Shadow, LB2),
+                    P(LN, 0.f, 0.f, 90.f, 0.80f, 0.07f, 1, Shadow, LB2),
+                    P(LN, 0.24f, 0.f, 90.f, 0.80f, 0.07f, 1, Shadow, LB2),
+                    P(RM, 0.f, 0.44f, 0.f, 0.98f, 0.11f, 2, Highlight, LB1)
+                }},
+                {"Penumbral Conduit", Core, Any, {
+                    Halo(1.25f), Bas(), Fil(0.88f),
+                    P(GL, 0.f, 0.f, 0.f, 0.85f, 0.58f, 1, Glow, LB1),
+                    P(LN, 0.f, 0.f, 0.f, 0.88f, 0.16f, 2, Accent2, LB1),
+                    P(LN, 0.f, 0.f, 0.f, 0.84f, 0.06f, 3, Highlight, LB1)
+                }},
+                {"Penumbral Cross-Brace", Panel, Any, {
+                    Halo(1.20f), Bas(), Fil(0.78f, Shadow),
+                    P(LN, 0.f, 0.f, 45.f, 0.96f, 0.20f, 1, Base, LB2),
+                    P(LN, 0.f, 0.f, -45.f, 0.96f, 0.20f, 1, Base, LB2),
+                    P(ST, 0.f, 0.f, 45.f, 0.20f, 0.20f, 3, Accent1, LB1)
+                }},
+                {"Penumbral Ember Ridge", Overhang, Top, {
+                    Halo(1.25f), Bas(), Fil(0.88f),
+                    P(GL, 0.f, 0.34f, 0.f, 0.95f, 0.45f, 1, Glow, LB1),
+                    P(RM, 0.f, 0.44f, 0.f, 0.98f, 0.13f, 2, Accent1, LB1),
+                    P(LN, 0.f, 0.34f, 0.f, 0.90f, 0.06f, 3, Accent2, LB1)
+                }},
+                {"Penumbral Furnace Core", Core, Any, {
+                    Halo(1.30f), Bas(), Fil(0.86f),
+                    P(BV, 0.f, 0.f, 0.f, 0.64f, 0.64f, 1, Shadow, LB2),
+                    P(GL, 0.f, 0.f, 0.f, 0.68f, 0.68f, 2, Accent1, LB1),
+                    P(ST, 0.f, 0.f, 0.f, 0.26f, 0.26f, 3, Accent2, LB1)
+                }},
+                {"Penumbral Armor Plate", Solid, Any, {
+                    Halo(1.20f), Outl(), Fil(0.88f),
+                    P(SB, 0.f, 0.22f, 0.f, 0.84f, 0.38f, 0, Base, LB2),
+                    P(LN, 0.f, -0.34f, 0.f, 0.84f, 0.08f, 1, Accent1, LB1)
+                }},
+                {"Penumbral Piston Tile", Panel, Any, {
+                    Halo(1.20f), Bas(), Fil(0.88f),
+                    P(LN, -0.20f, 0.f, 90.f, 0.86f, 0.12f, 1, Outline, LB2),
+                    P(LN, 0.20f, 0.f, 90.f, 0.86f, 0.12f, 1, Outline, LB2),
+                    P(LN, 0.f, 0.f, 90.f, 0.86f, 0.06f, 2, Accent2, LB1)
+                }},
+                {"Penumbral Ceiling Beam", Hanging, Bottom, {
+                    Halo(1.20f), Bas(), Fil(0.88f),
+                    P(RM, 0.f, -0.44f, 0.f, 0.98f, 0.12f, 1, Accent1, LB1),
+                    P(LN, -0.18f, -0.54f, 90.f, 0.42f, 0.12f, 2, Outline, LB1),
+                    P(LN, 0.18f, -0.54f, 90.f, 0.42f, 0.12f, 2, Outline, LB1)
+                }},
+                {"Penumbral Spark Tile", Solid, Any, {
+                    Halo(1.25f), Bas(), Fil(0.88f),
+                    P(GL, 0.f, 0.f, 0.f, 0.72f, 0.72f, 1, Glow, LB1),
+                    P(ST, 0.f, 0.f, 45.f, 0.32f, 0.32f, 2, Accent2, LB1)
+                }},
+            };
+            return v;
+        }
+
+        inline const std::vector<BlockDesign>& acheron() {
+            static const std::vector<BlockDesign> v = {
+                {"Acheron Hell Brick", Panel, Any, {
+                    Halo(1.35f), Bas(), Fil(0.88f),
+                    P(LN, 0.f, 0.f, 0.f, 0.94f, 0.08f, 1, Shadow, LB2),
+                    P(LN, 0.f, 0.22f, 90.f, 0.44f, 0.08f, 1, Shadow, LB2),
+                    P(LN, 0.22f, -0.22f, 90.f, 0.44f, 0.08f, 1, Shadow, LB2),
+                    P(RM, 0.f, 0.44f, 0.f, 0.96f, 0.10f, 2, Outline, LB1)
+                }},
+                {"Acheron Cracked Stone", Fractured, Any, {
+                    Halo(1.35f), Bas(), Fil(0.88f),
+                    P(LN, -0.12f, 0.10f, 65.f, 0.56f, 0.07f, 1, Shadow, LB1),
+                    P(LN, -0.12f, 0.10f, 65.f, 0.56f, 0.03f, 2, Accent2, LB1),
+                    P(GL, 0.f, 0.f, 0.f, 0.65f, 0.65f, 2, Glow, LB1)
+                }},
+                {"Acheron Blood Spires", Cluster, Top, {
+                    Halo(1.35f), Bas(), Fil(0.90f),
+                    P(RM, 0.f, 0.44f, 0.f, 0.98f, 0.12f, 1, Accent2, LB1),
+                    P(LN, -0.24f, 0.54f, 90.f, 0.44f, 0.14f, 2, Accent2, LB1),
+                    P(LN, 0.24f, 0.54f, 90.f, 0.44f, 0.14f, 2, Accent2, LB1),
+                    P(LN, 0.f, 0.62f, 90.f, 0.58f, 0.17f, 3, Accent1, LB1)
+                }},
+                {"Acheron Crimson Rune", Core, Any, {
+                    Halo(1.35f), Bas(), Fil(0.86f),
+                    P(BV, 0.f, 0.f, 45.f, 0.54f, 0.54f, 1, Shadow, LB2),
+                    P(GL, 0.f, 0.f, 0.f, 0.68f, 0.68f, 2, Accent1, LB1),
+                    P(ST, 0.f, 0.f, 45.f, 0.26f, 0.26f, 3, Highlight, LB1)
+                }},
+                {"Acheron Iron Pillar", Panel, Any, {
+                    Halo(1.35f), Bas(), Fil(0.84f),
+                    P(LN, -0.34f, 0.f, 90.f, 0.94f, 0.09f, 1, Outline, LB2),
+                    P(LN, 0.34f, 0.f, 90.f, 0.94f, 0.09f, 1, Outline, LB2),
+                    P(LN, 0.f, 0.f, 0.f, 0.94f, 0.10f, 2, Accent2, LB1)
+                }},
+                {"Acheron Abyssal Edge", Overhang, Top, {
+                    Halo(1.35f), Bas(), Fil(0.88f),
+                    P(CL, 0.f, 0.40f, 0.f, 0.85f, 0.28f, 1, Shadow, LB2),
+                    P(GL, 0.f, 0.36f, 0.f, 0.95f, 0.45f, 2, Glow, LB1),
+                    P(RM, 0.f, 0.45f, 0.f, 0.98f, 0.13f, 3, Accent1, LB1)
+                }},
+                {"Acheron Spike Crest", Cluster, Top, {
+                    Halo(1.35f), Bas(), Fil(0.90f),
+                    P(LN, -0.26f, 0.50f, 90.f, 0.38f, 0.13f, 1, Accent1, LB1),
+                    P(LN, 0.f, 0.54f, 90.f, 0.44f, 0.15f, 2, Accent1, LB1),
+                    P(LN, 0.26f, 0.50f, 90.f, 0.38f, 0.13f, 1, Accent1, LB1)
+                }},
+                {"Acheron Ember Vein", Fractured, Any, {
+                    Halo(1.35f), Bas(), Fil(0.86f),
+                    P(GL, 0.f, 0.f, 0.f, 0.75f, 0.55f, 1, Glow, LB1),
+                    P(LN, 0.f, 0.f, 35.f, 0.80f, 0.06f, 2, Accent1, LB1),
+                    P(LN, 0.14f, 0.10f, -30.f, 0.36f, 0.04f, 2, Accent2, LB1)
+                }},
+                {"Acheron Dark Plate", Solid, Any, {
+                    Halo(1.40f), Outl(), Fil(0.90f),
+                    P(SB, 0.f, 0.24f, 0.f, 0.84f, 0.36f, 1, Shadow, LB2),
+                    P(LN, 0.f, -0.36f, 0.f, 0.86f, 0.09f, 2, Accent1, LB1)
+                }},
+                {"Acheron Altar Core", Core, Top, {
+                    Halo(1.35f), Bas(), Fil(0.86f),
+                    P(BV, 0.f, 0.08f, 45.f, 0.38f, 0.38f, 1, Accent1, LB2),
+                    P(ST, 0.f, 0.08f, 45.f, 0.22f, 0.22f, 2, Highlight, LB1),
+                    P(RM, 0.f, 0.45f, 0.f, 0.96f, 0.11f, 2, Accent2, LB1)
+                }},
                 {"Acheron Ceiling Fangs", Hanging, Bottom, {
                     Halo(1.35f), Bas(), Fil(0.88f),
                     P(RM, 0.f, -0.44f, 0.f, 0.98f, 0.12f, 1, Accent2, LB1),
@@ -352,7 +514,6 @@ namespace adm {
             return v;
         }
 
-        // 5. AMETHYST (16 High-Detail Designs + Rich Glow)
         inline const std::vector<BlockDesign>& amethyst() {
             static const std::vector<BlockDesign> v = {
                 {"Amethyst Crystal Cluster", Cluster, Top, {
@@ -455,8 +616,6 @@ namespace adm {
             };
             return v;
         }
-
-        // 6. THINKING SPACE II (16 High-Detail Designs + Rich Glow)
         inline const std::vector<BlockDesign>& thinkingSpaceII() {
             static const std::vector<BlockDesign> v = {
                 {"TS2 Void Nebula", Solid, Any, {

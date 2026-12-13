@@ -17,6 +17,7 @@ namespace adm {
 
         constexpr float kGridSize = 30.f;
         constexpr float kPlayerSpeed1x = 311.58f;
+        constexpr int kHiddenLayoutGroup = 999;
 
         struct CellCoord {
             int gx;
@@ -33,12 +34,24 @@ namespace adm {
         bool isSolidLayoutBlock(int id) {
             switch (id) {
                 case 1: case 2: case 3: case 4: case 5: case 6: case 7:
-                case 40: case 83: case 211: case 467: case 468: case 469: case 470:
+                case 83: case 211: case 467: case 468: case 469: case 470:
                 case 915: case 997:
                     return true;
                 default:
                     return (id >= 1 && id <= 7) || (id >= 467 && id <= 472);
             }
+        }
+
+        bool isSlabObject(int id) {
+            return id == 40 || id == 369 || id == 370 || id == 658 || id == 659 || id == 660;
+        }
+
+        bool isSlope45Object(int id) {
+            return (id >= 289 && id <= 292) || (id >= 710 && id <= 713) || (id >= 1338 && id <= 1341);
+        }
+
+        bool isSlopeHighObject(int id) {
+            return (id >= 293 && id <= 299) || (id >= 714 && id <= 721) || (id >= 1342 && id <= 1349);
         }
 
         bool isSpikeObject(int id) {
@@ -58,6 +71,12 @@ namespace adm {
                 default:
                     return false;
             }
+        }
+
+        void hideLayoutObject(GameObject* obj) {
+            if (!obj) return;
+            obj->m_isHide = true;
+            obj->addToGroup(kHiddenLayoutGroup);
         }
 
         void applyColorAction(GJEffectManager* em, int channelId, ColorDef const& def) {
@@ -133,6 +152,9 @@ namespace adm {
         std::unordered_set<CellCoord, CellHash> solidGrid;
         std::unordered_set<CellCoord, CellHash> safeZoneGrid;
         std::vector<GameObject*> solidBlocks;
+        std::vector<GameObject*> slabs;
+        std::vector<GameObject*> slopes45;
+        std::vector<GameObject*> slopesHigh;
         std::vector<GameObject*> spikes;
         std::vector<GameObject*> saws;
 
@@ -163,6 +185,12 @@ namespace adm {
             if (isSolidLayoutBlock(id)) {
                 solidGrid.insert({gx, gy});
                 solidBlocks.push_back(obj);
+            } else if (isSlabObject(id)) {
+                slabs.push_back(obj);
+            } else if (isSlope45Object(id)) {
+                slopes45.push_back(obj);
+            } else if (isSlopeHighObject(id)) {
+                slopesHigh.push_back(obj);
             } else if (isSpikeObject(id)) {
                 spikes.push_back(obj);
             } else if (isSawObject(id)) {
@@ -170,14 +198,17 @@ namespace adm {
             }
         }
 
-        if (!hasAnyObject || (solidBlocks.empty() && spikes.empty() && saws.empty())) {
-            return {false, 0, "Place some blocks, spikes, or saws in your layout first!"};
+        if (!hasAnyObject || (solidBlocks.empty() && slabs.empty() && slopes45.empty() && slopesHigh.empty() && spikes.empty() && saws.empty())) {
+            return {false, 0, "Place some blocks, slabs, slopes, spikes, or saws in your layout first!"};
         }
 
         configurePalette(editor, preset, applyColors, applyAtmosphere);
 
         std::string batch;
-        batch.reserve(65536);
+        batch.reserve(98304);
+
+        // Alpha trigger at X=0 to make Group 999 (the original layout) 100% invisible in-game
+        batch += fmt::format("1,1007,2,0.00,3,{:.2f},51,{},10,0.00,35,0.00", maxY + 300.f, kHiddenLayoutGroup);
 
         std::vector<const BlockDesign*> topDesigns, bottomDesigns, anyDesigns;
         for (auto const& d : designs) {
@@ -191,6 +222,7 @@ namespace adm {
 
         std::unordered_map<CellCoord, size_t, CellHash> chosenDesignIndex;
 
+        // 1. Full Blocks (with non-repetitive design cycling & mirroring)
         for (size_t i = 0; i < solidBlocks.size(); ++i) {
             auto* block = solidBlocks.at(i);
             auto pos = block->getPosition();
@@ -202,7 +234,7 @@ namespace adm {
             bool expLeft = !solidGrid.contains({gx - 1, gy});
             bool expRight = !solidGrid.contains({gx + 1, gy});
 
-            appendPart(batch, Obj::SolidBlock, pos.x, pos.y, 0.f, 1.0f, 1.0f, -4, LB3, channelFor(Slot::Base), 0, false);
+            appendPart(batch, Obj::SolidBlock, pos.x, pos.y, 0.f, 1.0f, 1.0f, -4, LB3, channelFor(Slot::Base), 0, true);
 
             if (unitDist(rng) <= density) {
                 const std::vector<const BlockDesign*>* pool = &anyDesigns;
@@ -214,13 +246,18 @@ namespace adm {
 
                 size_t pick = 0;
                 if (options.blockVariety && pool->size() > 1) {
-                    pick = static_cast<size_t>((std::abs(gx / 2) + std::abs(gy)) % pool->size());
-                    if (auto it = chosenDesignIndex.find({gx - 2, gy}); it != chosenDesignIndex.end() && it->second == pick) {
+                    size_t hashIdx = static_cast<size_t>((std::abs(gx * 7 + gy * 13) + (i % 5)) % pool->size());
+                    pick = hashIdx;
+                    if (auto it = chosenDesignIndex.find({gx - 1, gy}); it != chosenDesignIndex.end() && it->second == pick) {
                         pick = (pick + 1) % pool->size();
+                    }
+                    if (auto it2 = chosenDesignIndex.find({gx, gy - 1}); it2 != chosenDesignIndex.end() && it2->second == pick) {
+                        pick = (pick + 2) % pool->size();
                     }
                 }
                 chosenDesignIndex[{gx, gy}] = pick;
 
+                bool mirrorTile = options.blockVariety && ((gx + gy) % 2 != 0);
                 auto const& design = *pool->at(pick);
                 for (auto const& part : design.parts) {
                     float sx = part.scaleX;
@@ -232,25 +269,79 @@ namespace adm {
 
                     int mainCol = channelFor(part.color);
                     int detailCol = (part.detail != Slot::Count) ? channelFor(part.detail) : 0;
+                    float px = mirrorTile ? -part.x : part.x;
+                    bool fx = ((part.flags & FlagFlipX) != 0) ^ mirrorTile;
 
                     appendPart(
                         batch, part.objectId,
-                        pos.x + part.x * kGridSize, pos.y + part.y * kGridSize,
+                        pos.x + px * kGridSize, pos.y + part.y * kGridSize,
                         part.rotation, sx, sy, part.zOrder, part.zLayer,
-                        mainCol, detailCol, noTouch,
-                        (part.flags & FlagFlipX) != 0, (part.flags & FlagFlipY) != 0
+                        mainCol, detailCol, true,
+                        fx, (part.flags & FlagFlipY) != 0
                     );
                 }
             }
 
             float rimThick = 0.08f * preset.atmosphere.outlineThickness;
             int outCol = channelFor(Slot::Outline);
-            if (expTop) appendPart(batch, Obj::RimLine, pos.x, pos.y + 14.0f, 0.f, 1.0f, rimThick, 6, LB1, outCol, 0, noTouch);
-            if (expBottom) appendPart(batch, Obj::RimLine, pos.x, pos.y - 14.0f, 0.f, 1.0f, rimThick, 6, LB1, outCol, 0, noTouch);
-            if (expLeft) appendPart(batch, Obj::RimLine, pos.x - 14.0f, pos.y, 90.f, 1.0f, rimThick, 6, LB1, outCol, 0, noTouch);
-            if (expRight) appendPart(batch, Obj::RimLine, pos.x + 14.0f, pos.y, 90.f, 1.0f, rimThick, 6, LB1, outCol, 0, noTouch);
+            if (expTop) appendPart(batch, Obj::RimLine, pos.x, pos.y + 14.0f, 0.f, 1.0f, rimThick, 6, LB1, outCol, 0, true);
+            if (expBottom) appendPart(batch, Obj::RimLine, pos.x, pos.y - 14.0f, 0.f, 1.0f, rimThick, 6, LB1, outCol, 0, true);
+            if (expLeft) appendPart(batch, Obj::RimLine, pos.x - 14.0f, pos.y, 90.f, 1.0f, rimThick, 6, LB1, outCol, 0, true);
+            if (expRight) appendPart(batch, Obj::RimLine, pos.x + 14.0f, pos.y, 90.f, 1.0f, rimThick, 6, LB1, outCol, 0, true);
         }
 
+        // 2. Half Slabs (multi-layered slab body + inner core + glowing top rim)
+        for (size_t i = 0; i < slabs.size(); ++i) {
+            auto* slab = slabs.at(i);
+            auto pos = slab->getPosition();
+            float rot = slab->getRotation();
+            float sx = std::abs(slab->getScaleX());
+            float sy = std::abs(slab->getScaleY());
+            bool fx = slab->isFlipX();
+            bool fy = slab->isFlipY();
+
+            appendPart(batch, Obj::GlowOrb, pos.x, pos.y, rot, 1.15f * sx * preset.atmosphere.glowScale, 0.70f * sy * preset.atmosphere.glowScale, -6, LB4, channelFor(Slot::Glow), 0, true);
+            appendPart(batch, Obj::HalfSlab, pos.x, pos.y, rot, sx, sy, -3, LB3, channelFor(Slot::Base), 0, true, fx, fy);
+            appendPart(batch, Obj::HalfSlab, pos.x, pos.y, rot, 0.86f * sx, 0.76f * sy, -1, LB2, channelFor(Slot::Fill), 0, true, fx, fy);
+            appendPart(batch, Obj::LineBeam, pos.x, pos.y, rot, 0.88f * sx, 0.08f * sy, 2, LB1, (i % 2 == 0) ? channelFor(Slot::Accent1) : channelFor(Slot::Detail), 0, true);
+            appendPart(batch, Obj::RimLine, pos.x, pos.y + (fy ? -6.5f : 6.5f), rot, 0.98f * sx, 0.09f * sy, 5, LB1, channelFor(Slot::Highlight), 0, true);
+        }
+
+        // 3. 45-Degree Slopes (matching 45-deg triangle fill + bevel sheen + glowing hypotenuse)
+        for (size_t i = 0; i < slopes45.size(); ++i) {
+            auto* slope = slopes45.at(i);
+            auto pos = slope->getPosition();
+            float rot = slope->getRotation();
+            float sx = std::abs(slope->getScaleX());
+            float sy = std::abs(slope->getScaleY());
+            bool fx = slope->isFlipX();
+            bool fy = slope->isFlipY();
+
+            appendPart(batch, Obj::GlowOrb, pos.x, pos.y, rot, 1.25f * sx * preset.atmosphere.glowScale, 1.25f * sy * preset.atmosphere.glowScale, -6, LB4, channelFor(Slot::Glow), 0, true);
+            appendPart(batch, Obj::Slope45, pos.x, pos.y, rot, sx, sy, -3, LB3, channelFor(Slot::Base), 0, true, fx, fy);
+            appendPart(batch, Obj::Slope45, pos.x, pos.y, rot, 0.82f * sx, 0.82f * sy, -1, LB2, channelFor(Slot::Fill), 0, true, fx, fy);
+            appendPart(batch, Obj::Slope45, pos.x, pos.y, rot, 0.56f * sx, 0.56f * sy, 1, LB2, (i % 2 == 0) ? channelFor(Slot::Detail) : channelFor(Slot::Accent1), 0, true, fx, fy);
+            appendPart(batch, Obj::StarCross, pos.x, pos.y, rot + 45.f, 0.22f * sx, 0.22f * sy, 4, LB1, channelFor(Slot::Highlight), 0, true);
+        }
+
+        // 4. 2x1 High Slopes (matching 2x1 triangle fill + layered core + glowing edge)
+        for (size_t i = 0; i < slopesHigh.size(); ++i) {
+            auto* slope = slopesHigh.at(i);
+            auto pos = slope->getPosition();
+            float rot = slope->getRotation();
+            float sx = std::abs(slope->getScaleX());
+            float sy = std::abs(slope->getScaleY());
+            bool fx = slope->isFlipX();
+            bool fy = slope->isFlipY();
+
+            appendPart(batch, Obj::GlowOrb, pos.x, pos.y, rot, 1.65f * sx * preset.atmosphere.glowScale, 1.15f * sy * preset.atmosphere.glowScale, -6, LB4, channelFor(Slot::Glow), 0, true);
+            appendPart(batch, Obj::SlopeHigh, pos.x, pos.y, rot, sx, sy, -3, LB3, channelFor(Slot::Base), 0, true, fx, fy);
+            appendPart(batch, Obj::SlopeHigh, pos.x, pos.y, rot, 0.84f * sx, 0.80f * sy, -1, LB2, channelFor(Slot::Fill), 0, true, fx, fy);
+            appendPart(batch, Obj::SlopeHigh, pos.x, pos.y, rot, 0.58f * sx, 0.54f * sy, 1, LB2, (i % 2 == 0) ? channelFor(Slot::Accent1) : channelFor(Slot::Accent2), 0, true, fx, fy);
+            appendPart(batch, Obj::StarCross, pos.x, pos.y, rot + 26.5f, 0.24f * sx, 0.24f * sy, 4, LB1, channelFor(Slot::Highlight), 0, true);
+        }
+
+        // 5. Spikes (glowing halo + sharp outer rim + colored inner core + bright tip)
         for (auto* spike : spikes) {
             auto pos = spike->getPosition();
             float rot = spike->getRotation();
@@ -258,12 +349,13 @@ namespace adm {
             float sy = std::abs(spike->getScaleY());
             int id = spike->m_objectID;
 
-            appendPart(batch, Obj::GlowOrb, pos.x, pos.y, rot, 0.85f * sx * preset.atmosphere.glowScale, 0.85f * sy * preset.atmosphere.glowScale, -4, LB3, channelFor(Slot::Glow), 0, true);
-            appendPart(batch, id, pos.x, pos.y, rot, sx, sy, 2, LB1, channelFor(Slot::Outline), 0, false);
+            appendPart(batch, Obj::GlowOrb, pos.x, pos.y, rot, 0.95f * sx * preset.atmosphere.glowScale, 0.95f * sy * preset.atmosphere.glowScale, -4, LB3, channelFor(Slot::Glow), 0, true);
+            appendPart(batch, id, pos.x, pos.y, rot, sx, sy, 2, LB1, channelFor(Slot::Outline), 0, true);
             appendPart(batch, id, pos.x, pos.y, rot, 0.68f * sx, 0.68f * sy, 4, LB1, channelFor(Slot::Accent1), 0, true);
             appendPart(batch, id, pos.x, pos.y, rot, 0.34f * sx, 0.34f * sy, 6, LB1, channelFor(Slot::Highlight), 0, true);
         }
 
+        // 6. Saws (wide glowing aura + outer gear + counter-rotated inner blade + star core)
         for (auto* saw : saws) {
             auto pos = saw->getPosition();
             float rot = saw->getRotation();
@@ -271,14 +363,13 @@ namespace adm {
             float sy = std::abs(saw->getScaleY());
             int id = saw->m_objectID;
 
-            appendPart(batch, Obj::GlowOrb, pos.x, pos.y, 0.f, 1.45f * sx * preset.atmosphere.glowScale, 1.45f * sy * preset.atmosphere.glowScale, -5, LB3, channelFor(Slot::Glow), 0, true);
-            appendPart(batch, id, pos.x, pos.y, rot, sx, sy, 1, LB1, channelFor(Slot::Outline), 0, false);
+            appendPart(batch, Obj::GlowOrb, pos.x, pos.y, 0.f, 1.55f * sx * preset.atmosphere.glowScale, 1.55f * sy * preset.atmosphere.glowScale, -5, LB3, channelFor(Slot::Glow), 0, true);
+            appendPart(batch, id, pos.x, pos.y, rot, sx, sy, 1, LB1, channelFor(Slot::Outline), 0, true);
             appendPart(batch, id, pos.x, pos.y, rot + 22.5f, 0.72f * sx, 0.72f * sy, 3, LB1, channelFor(Slot::Accent1), 0, true);
-            appendPart(batch, Obj::StarCross, pos.x, pos.y, 0.f, 0.46f * sx, 0.46f * sy, 6, LB1, channelFor(Slot::Highlight), 0, true);
+            appendPart(batch, Obj::StarCross, pos.x, pos.y, 0.f, 0.48f * sx, 0.48f * sy, 6, LB1, channelFor(Slot::Highlight), 0, true);
         }
 
-
-        // 3-Layer Parallax Background Silhouettes (Distant Peaks & Glowing Ridges)
+        // 7. 3-Layer Parallax Background Silhouettes (Distant Peaks & Glowing Ridges)
         if (options.semiBackgrounds) {
             float spanStart = std::max(0.f, minX - 90.f);
             float spanEnd = maxX + 180.f;
@@ -292,17 +383,14 @@ namespace adm {
                 float h = spireH(rng);
                 float w = spireW(rng);
 
-                // Layer 1 (B4): Tall shadow peak
                 appendPart(batch, Obj::LineBeam, x, baseGroundY + (h * 15.f), 90.f, h * 1.25f, w * 1.6f, -18, LB4, channelFor(Slot::Shadow), 0, true);
-                // Layer 2 (B3): Mid-tone glacier/crystal body
                 appendPart(batch, Obj::LineBeam, x + 42.f, baseGroundY + (h * 12.f), 90.f, h, w * 1.15f, -14, LB3, channelFor(Slot::Detail), 0, true);
-                // Layer 3 (B3): Bright rim highlight & soft atmospheric glow
                 appendPart(batch, Obj::LineBeam, x + 38.f, baseGroundY + (h * 12.f), 90.f, h * 0.96f, 0.14f, -12, LB3, channelFor(Slot::Accent1), 0, true);
-                appendPart(batch, Obj::GlowOrb, x + 42.f, baseGroundY + (h * 14.f), 0.f, 1.8f, 1.8f, -19, LB4, channelFor(Slot::Glow), 0, true);
+                appendPart(batch, Obj::GlowOrb, x + 42.f, baseGroundY + (h * 14.f), 0.f, 1.9f, 1.9f, -19, LB4, channelFor(Slot::Glow), 0, true);
             }
         }
 
-        // Rich Multi-Object Air Deco Clusters (Snowflakes, Crystal Shards & Nebula Motes)
+        // 8. Rich Multi-Object Air Deco Clusters (Snowflakes, Crystal Shards & Nebula Motes)
         if (options.safeZoneAirDeco) {
             int minGX = static_cast<int>(std::floor(minX / kGridSize));
             int maxGX = static_cast<int>(std::ceil(maxX / kGridSize)) + 2;
@@ -322,23 +410,19 @@ namespace adm {
                     float s = sizeDist(rng);
                     float r = rotDist(rng);
 
-                    // 1. Wide soft glow aura
-                    appendPart(batch, Obj::GlowOrb, wx, wy, 0.f, s * 2.6f, s * 2.6f, -8, LB4, channelFor(Slot::Glow), 0, true);
-                    // 2. Angled beveled crystal / ice core
+                    appendPart(batch, Obj::GlowOrb, wx, wy, 0.f, s * 2.8f, s * 2.8f, -8, LB4, channelFor(Slot::Glow), 0, true);
                     appendPart(batch, Obj::BevelBlock, wx, wy, r, s * 0.85f, s * 0.85f, -6, LB3, channelFor(Slot::Detail), 0, true);
-                    // 3. Dual-layered snowflake / star cross flare
                     appendPart(batch, Obj::StarCross, wx, wy, r, s * 1.15f, s * 1.15f, -4, LB3, channelFor(Slot::Accent1), 0, true);
                     appendPart(batch, Obj::StarCross, wx, wy, r + 45.f, s * 0.75f, s * 0.75f, -3, LB3, channelFor(Slot::Highlight), 0, true);
 
                     if (options.style == StyleId::SnowGlacial || options.style == StyleId::ThinkingSpaceII) {
-                        // Drifting snow mist / nebula cloud puff
-                        appendPart(batch, Obj::CloudPuff, wx + 8.f, wy - 6.f, 0.f, s * 1.3f, s * 0.75f, -7, LB4, channelFor(Slot::Accent2), 0, true);
+                        appendPart(batch, Obj::CloudPuff, wx + 8.f, wy - 6.f, 0.f, s * 1.35f, s * 0.78f, -7, LB4, channelFor(Slot::Accent2), 0, true);
                     }
                 }
             }
         }
 
-        // Beat-Synced Pulse Triggers (ID 1006)
+        // 9. Beat-Synced Pulse Triggers (ID 1006)
         if (options.beatPulses && options.bpm > 0.0) {
             double beatIntervalSec = 60.0 / options.bpm;
             float beatSpacingUnits = static_cast<float>(beatIntervalSec * kPlayerSpeed1x);
@@ -401,16 +485,13 @@ namespace adm {
                 }
             }
 
-            // Replace old raw layout objects cleanly
-            for (auto* oldBlock : solidBlocks) {
-                if (oldBlock) editor->removeObject(oldBlock, true);
-            }
-            for (auto* oldSpike : spikes) {
-                if (oldSpike) editor->removeObject(oldSpike, true);
-            }
-            for (auto* oldSaw : saws) {
-                if (oldSaw) editor->removeObject(oldSaw, true);
-            }
+            // Hide original layout objects (preserving 100% of hitboxes & slopes)
+            for (auto* obj : solidBlocks) hideLayoutObject(obj);
+            for (auto* obj : slabs) hideLayoutObject(obj);
+            for (auto* obj : slopes45) hideLayoutObject(obj);
+            for (auto* obj : slopesHigh) hideLayoutObject(obj);
+            for (auto* obj : spikes) hideLayoutObject(obj);
+            for (auto* obj : saws) hideLayoutObject(obj);
 
             if (auto* undoObj = UndoObject::createWithArray(created, UndoCommand::New)) {
                 if (editor->m_undoObjects) {
@@ -422,8 +503,7 @@ namespace adm {
             }
         }
 
-        return {true, count, fmt::format("{}: replaced layout with {} decorated objects!", preset.displayName, count)};
+        return {true, count, fmt::format("{}: layered {} objects over hidden layout!", preset.displayName, count)};
     }
 
 } // namespace adm
-

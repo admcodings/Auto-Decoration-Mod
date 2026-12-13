@@ -42,7 +42,7 @@ namespace adm {
         StyleId m_selectedStyle = StyleId::Artemis13;
         Tab m_activeTab = Tab::Styles;
 
-        bool setup() override;
+        bool setup();
         void onClose(cocos2d::CCObject* sender) override;
 
         void buildTabBar();

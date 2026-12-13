@@ -160,7 +160,7 @@ namespace adm {
     } // namespace 
 DecoPopup* DecoPopup::create() {
         auto* ret = new DecoPopup();
-        if (ret->initAnchored(kWidth, kHeight, "GJ_square02.png")) {
+        if (ret->init(kWidth, kHeight, "GJ_square02.png")) {
             ret->autorelease();
             return ret;
         }
@@ -497,9 +497,9 @@ void DecoPopup::buildAtmosphereTab() {
     }
 
     void DecoPopup::onClose(CCObject* sender) {
-        this->saveState();
-        Popup<>::onClose(sender);
-    }
+    this->saveState();
+    Popup::onClose(sender);
+}
 
     void DecoPopup::onDecorate(CCObject*) {
         double bpm = 0.0;

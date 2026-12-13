@@ -331,7 +331,7 @@ namespace adm {
             }
         }
 
-        // 8. Beat-Synced Pulse Triggers (ID 1006)
+             // 8. Beat-Synced Pulse Triggers (ID 1006)
         if (options.beatPulses && options.bpm > 0.0) {
             double beatIntervalSec = 60.0 / options.bpm;
             float beatSpacingUnits = static_cast<float>(beatIntervalSec * kPlayerSpeed1x);
@@ -342,36 +342,31 @@ namespace adm {
             auto const& glowPulseCol = preset.color(Slot::Highlight);
             auto const& bgPulseCol = preset.color(Slot::Accent1);
 
+            std::string pulseStr;
             int beatIndex = 0;
             for (float x = startX; x <= endX; x += beatSpacingUnits, ++beatIndex) {
                 if (x < 0.f) continue;
 
-                if (auto* t = editor->createObject(1006, {x, triggerY}, false)) {
-                    t->setPosition({x, triggerY});
-                    t->m_pulseTarget = channelFor(Slot::Glow);
-                    t->m_pulseMode = 0;
-                    t->m_triggerRed = glowPulseCol.r;
-                    t->m_triggerGreen = glowPulseCol.g;
-                    t->m_triggerBlue = glowPulseCol.b;
-                    t->m_fadeInDuration = 0.02f;
-                    t->m_holdDuration = 0.04f;
-                    t->m_fadeOutDuration = 0.22f;
-                    created->addObject(t);
-                }
+                if (!pulseStr.empty()) pulseStr += ';';
+                pulseStr += fmt::format(
+                    "1,1006,2,{:.2f},3,{:.2f},7,{},8,{},9,{},45,0.020,46,0.040,47,0.220,51,{},52,0",
+                    x, triggerY, glowPulseCol.r, glowPulseCol.g, glowPulseCol.b, channelFor(Slot::Glow)
+                );
 
                 if (beatIndex % 4 == 0) {
-                    if (auto* tBg = editor->createObject(1006, {x, triggerY + 30.f}, false)) {
-                        tBg->setPosition({x, triggerY + 30.f});
-                        tBg->m_pulseTarget = 1000;
-                        tBg->m_pulseMode = 0;
-                        tBg->m_triggerRed = static_cast<uint8_t>(std::min(255, preset.atmosphere.bg.r + bgPulseCol.r / 5));
-                        tBg->m_triggerGreen = static_cast<uint8_t>(std::min(255, preset.atmosphere.bg.g + bgPulseCol.g / 5));
-                        tBg->m_triggerBlue = static_cast<uint8_t>(std::min(255, preset.atmosphere.bg.b + bgPulseCol.b / 5));
-                        tBg->m_fadeInDuration = 0.03f;
-                        tBg->m_holdDuration = 0.05f;
-                        tBg->m_fadeOutDuration = 0.30f;
-                        created->addObject(tBg);
-                    }
+                    int br = std::min(255, preset.atmosphere.bg.r + bgPulseCol.r / 5);
+                    int bg = std::min(255, preset.atmosphere.bg.g + bgPulseCol.g / 5);
+                    int bb = std::min(255, preset.atmosphere.bg.b + bgPulseCol.b / 5);
+                    pulseStr += fmt::format(
+                        ";1,1006,2,{:.2f},3,{:.2f},7,{},8,{},9,{},45,0.030,46,0.050,47,0.300,51,1000,52,0",
+                        x, triggerY + 30.f, br, bg, bb
+                    );
+                }
+            }
+
+            if (!pulseStr.empty()) {
+                if (auto* pulseObjs = editor->createObjectsFromString(pulseStr, true, true)) {
+                    created->addObjectsFromArray(pulseObjs);
                 }
             }
         }

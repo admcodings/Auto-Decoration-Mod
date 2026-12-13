@@ -1,0 +1,70 @@
+{
+	"geode": "6.0.0",
+	"gd": {
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
+	},
+	"version": "v1.0.0",
+	"id": "developer.auto-decoration-mod",
+	"name": "Auto Decoration Mod",
+	"developer": "developer",
+	"description": "Automatically decorates layouts inside the Level Editor with themed multi-object block designs, color palettes and atmosphere presets.",
+	"repository": "https://github.com",
+	"tags": ["editor", "utility", "enhancement"],
+	"settings": {
+		"default-style": {
+			"type": "string",
+			"name": "Default Style",
+			"description": "Style that is pre-selected when the Auto-Deco popup opens.",
+			"default": "Artemis 13",
+			"one-of": [
+				"Artemis 13",
+				"Penumbral",
+				"Acheron",
+				"Amethyst",
+				"Thinking Space II",
+				"Snow / Glacial"
+			]
+		},
+		"decoration-density": {
+			"type": "float",
+			"name": "Decoration Density",
+			"description": "How many of the eligible blocks get a multi-object design (0.1 = sparse, 1.0 = every block).",
+			"default": 0.85,
+			"min": 0.1,
+			"max": 1.0,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"random-seed": {
+			"type": "int",
+			"name": "Random Seed",
+			"description": "Seed for design selection. Use the same seed to get reproducible results (0 = random every time).",
+			"default": 0,
+			"min": 0,
+			"max": 999999
+		},
+		"apply-colors": {
+			"type": "bool",
+			"name": "Apply Palette Colors",
+			"description": "Write the style's palette into the color channels used by the generated objects.",
+			"default": true
+		},
+		"apply-atmosphere": {
+			"type": "bool",
+			"name": "Apply Atmosphere",
+			"description": "Also change background, ground and line colors to match the style.",
+			"default": true
+		},
+		"no-touch-decor": {
+			"type": "bool",
+			"name": "No-Touch Decoration",
+			"description": "Mark every generated deco object as No Touch so it never affects gameplay.",
+			"default": true
+		}
+	}
+}

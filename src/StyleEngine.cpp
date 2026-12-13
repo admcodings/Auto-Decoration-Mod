@@ -387,11 +387,15 @@ namespace adm {
         int count = created ? static_cast<int>(created->count()) : 0;
 
         if (created && count > 0) {
-            if (auto* undoObj = UndoObject::createWithArray(created, UndoCommand::New)) {
-                editor->addUndoObject(undoObj);
-            }
-            editor->updateButtons();
-        }
+         if (auto* undoObj = UndoObject::createWithArray(created, UndoCommand::New)) {
+             if (editor->m_undoObjects) {
+                 editor->m_undoObjects->addObject(undoObj);
+             }
+         }
+         if (editor->m_editorUI) {
+             editor->m_editorUI->updateButtons();
+         }
+     }
 
         return {true, count, fmt::format("{}: decorated with {} objects!", preset.displayName, count)};
     }

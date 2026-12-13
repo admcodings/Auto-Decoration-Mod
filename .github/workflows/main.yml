@@ -14,11 +14,10 @@ jobs:
 
       - name: Install Geode CLI & SDK
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          $api = "https://" + "https://github.com"
-          $release = Invoke-RestMethod -Uri $api
-          $cliUrl = ($release.assets | Where-Object { $_.name -like "*win.zip" } | Select-Object -First 1).browser_download_url
-          Invoke-WebRequest -Uri $cliUrl -OutFile geode-cli.zip
+          gh release download --repo geode-sdk/cli --pattern "*win.zip" --output geode-cli.zip
           Expand-Archive geode-cli.zip -DestinationPath "$env:RUNNER_TEMP\geode-cli"
           "$env:RUNNER_TEMP\geode-cli" | Out-File -FilePath $env:GITHUB_PATH -Append
           $geode = "$env:RUNNER_TEMP\geode-cli\geode.exe"

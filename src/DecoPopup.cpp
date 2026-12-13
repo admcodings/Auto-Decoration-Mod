@@ -15,11 +15,11 @@ namespace adm {
 
     namespace {
 
-        constexpr float kWidth = 440.f;
-        constexpr float kHeight = 330.f;
-        constexpr float kPanelW = 400.f;
-        constexpr float kPanelH = 192.f;
-        constexpr float kPanelCenterY = 162.f;
+        constexpr float kWidth = 450.f;
+        constexpr float kHeight = 368.f;
+        constexpr float kPanelW = 412.f;
+        constexpr float kPanelH = 232.f;
+        constexpr float kPanelCenterY = 182.f;
 
         struct OptionInfo {
             char const* name;
@@ -29,19 +29,19 @@ namespace adm {
 
         constexpr std::array<OptionInfo, 5> kOptions = {{
             {"Smart 10+ Block Variety Layering",
-             "Mixes all 10+ block designs per style and avoids repeats side by side.",
+             "Mixes structured multi-tile designs and avoids side-by-side repeats.",
              "opt-variety"},
             {"Semi-Backgrounds & Parallax",
-             "Adds dim background layers behind the layout for depth.",
+             "Adds dim glacier/cavern/cosmic silhouettes behind the layout.",
              "opt-backgrounds"},
             {"Safe-Zone Air Deco",
-             "Floats decoration in empty air, away from the gameplay path.",
+             "Floats snow, stars, or shards in open air away from gameplay.",
              "opt-airdeco"},
             {"Camera Vignette Framing",
-             "Darkens the screen edges so the eye stays on the player.",
+             "Darkens screen edges so your gameplay path stays crisp.",
              "opt-vignette"},
             {"Beat-Synced Pulses",
-             "Pulses glow layers on every beat using the BPM and start offset.",
+             "Pulses glow & background channels on every beat using your BPM.",
              "opt-pulses"}
         }};
 
@@ -52,15 +52,15 @@ namespace adm {
 
         constexpr std::array<SlotInfo, kSlotCount> kSlotInfo = {{
             {"Background", "backdrop and void tint"},
-            {"Base", "main body color"},
-            {"Fill", "dark inner fill"},
-            {"Outline", "outer outline and rim"},
-            {"Glow", "halo layers behind objects"},
-            {"Accent 1", "primary accent"},
-            {"Accent 2", "secondary accent"},
-            {"Highlight", "specular, snow and hot spots"},
+            {"Base", "main block & ice body color"},
+            {"Fill", "deep inner core fill"},
+            {"Outline", "outer rim & snow border"},
+            {"Glow", "additive halo behind objects"},
+            {"Accent 1", "primary crystal/neon accent"},
+            {"Accent 2", "secondary snow/accent layer"},
+            {"Highlight", "specular ice & star glints"},
             {"Shadow", "darkest cuts and undersides"},
-            {"Detail", "secondary body tone"}
+            {"Detail", "secondary frost/panel tone"}
         }};
 
         std::vector<std::string> wrapText(std::string const& text, size_t maxChars) {
@@ -98,9 +98,7 @@ namespace adm {
         }
 
         bool parseNumber(std::string const& text, double& out) {
-            if (text.empty()) {
-                return false;
-            }
+            if (text.empty()) return false;
             char* end = nullptr;
             out = std::strtod(text.c_str(), &end);
             return end != nullptr && *end == '\0' && std::isfinite(out);
@@ -137,13 +135,13 @@ namespace adm {
 
         CCNode* makeStyleSprite(StylePreset const& preset, bool active) {
             auto* spr = ButtonSprite::create(
-                preset.displayName, 176, true, "bigFont.fnt",
-                active ? "GJ_button_01.png" : "GJ_button_04.png", 38.f, 0.5f
+                preset.displayName, 180, true, "bigFont.fnt",
+                active ? "GJ_button_01.png" : "GJ_button_04.png", 31.f, 0.45f
             );
 
             constexpr std::array<Slot, 4> swatchSlots = {Slot::Base, Slot::Outline, Slot::Accent1, Slot::Accent2};
             constexpr float swatchW = 16.f;
-            constexpr float swatchH = 4.f;
+            constexpr float swatchH = 3.5f;
             constexpr float gap = 3.f;
             float total = swatchSlots.size() * swatchW + (swatchSlots.size() - 1) * gap;
             float startX = (spr->getContentSize().width - total) / 2.f;
@@ -151,13 +149,14 @@ namespace adm {
             for (size_t i = 0; i < swatchSlots.size(); ++i) {
                 auto const& c = preset.color(swatchSlots[i]);
                 auto* swatch = CCLayerColor::create(ccColor4B{c.r, c.g, c.b, 255}, swatchW, swatchH);
-                swatch->setPosition({startX + i * (swatchW + gap), 3.f});
+                swatch->setPosition({startX + i * (swatchW + gap), 2.5f});
                 spr->addChild(swatch, 5);
             }
             return spr;
         }
 
-    } // namespace 
+    } // namespace
+
     DecoPopup* DecoPopup::create() {
         auto* ret = new DecoPopup();
         if (ret->init(kWidth, kHeight, "GJ_square02.png") && ret->setup()) {
@@ -168,11 +167,10 @@ namespace adm {
         return nullptr;
     }
 
-
     bool DecoPopup::setup() {
-        this->setTitle("Auto Decoration Mod");
+        this->setTitle("Auto Decoration Mod v1.1");
 
-        m_selectedStyle = StyleId::Artemis13;
+        m_selectedStyle = StyleId::SnowGlacial;
         if (auto const* preset = findPresetByName(Mod::get()->getSettingValue<std::string>("default-style"))) {
             m_selectedStyle = preset->id;
         }
@@ -190,7 +188,7 @@ namespace adm {
 
         auto* panel = CCScale9Sprite::create("square02b_001.png", {0.f, 0.f, 80.f, 80.f});
         panel->setColor(ccc3(0, 0, 0));
-        panel->setOpacity(100);
+        panel->setOpacity(105);
         panel->setContentSize({kPanelW, kPanelH});
         panel->setPosition({kWidth / 2.f, kPanelCenterY});
         m_root->addChild(panel);
@@ -199,6 +197,7 @@ namespace adm {
         this->buildStyleTab();
         this->buildAtmosphereTab();
         this->buildGuideTab();
+        this->buildUpdatesTab();
         this->buildDecorateButton();
 
         this->selectTab(Tab::Styles);
@@ -208,26 +207,26 @@ namespace adm {
     void DecoPopup::buildTabBar() {
         auto* menu = makeMenu(m_root);
 
-        constexpr std::array<char const*, kTabCount> names = {"Style Presets", "Atmosphere & Sync", "How to Use"};
+        constexpr std::array<char const*, kTabCount> names = {"Styles", "Atmosphere", "How to Use", "Updates"};
         for (int i = 0; i < kTabCount; ++i) {
-            auto* off = ButtonSprite::create(names[i], 130, true, "bigFont.fnt", "GJ_button_04.png", 28.f, 0.4f);
-            auto* on = ButtonSprite::create(names[i], 130, true, "bigFont.fnt", "GJ_button_02.png", 28.f, 0.4f);
+            auto* off = ButtonSprite::create(names[i], 96, true, "bigFont.fnt", "GJ_button_04.png", 26.f, 0.36f);
+            auto* on = ButtonSprite::create(names[i], 96, true, "bigFont.fnt", "GJ_button_02.png", 26.f, 0.36f);
 
             auto* toggler = CCMenuItemToggler::create(off, on, this, menu_selector(DecoPopup::onTab));
             toggler->setTag(i);
-            toggler->setPosition({kWidth / 2.f + (i - 1) * 134.f, 278.f});
+            toggler->setPosition({kWidth / 2.f + (i - 1.5f) * 102.f, 316.f});
             menu->addChild(toggler);
-            m_tabButtons[i] = toggler;
+            m_tabButtons.at(i) = toggler;
         }
     }
 
     void DecoPopup::buildStyleTab() {
         auto* node = makeTabNode(m_root);
-        m_tabNodes[0] = node;
+        m_tabNodes.at(0) = node;
         auto* menu = makeMenu(node);
 
         for (int i = 0; i < kStyleCount; ++i) {
-            auto const& preset = kPresets[i];
+            auto const& preset = kPresets.at(i);
             int col = i % 2;
             int row = i / 2;
 
@@ -237,9 +236,9 @@ namespace adm {
                 this, menu_selector(DecoPopup::onStyle)
             );
             toggler->setTag(i);
-            toggler->setPosition({kWidth / 2.f + (col == 0 ? -100.f : 100.f), 237.f - row * 42.f});
+            toggler->setPosition({kWidth / 2.f + (col == 0 ? -100.f : 100.f), 278.f - row * 35.f});
             menu->addChild(toggler);
-            m_styleButtons[i] = toggler;
+            m_styleButtons.at(i) = toggler;
         }
 
         m_descNode = CCNode::create();
@@ -252,84 +251,83 @@ namespace adm {
     void DecoPopup::selectStyle(StyleId style) {
         m_selectedStyle = style;
         for (int i = 0; i < kStyleCount; ++i) {
-            if (m_styleButtons[i]) {
-                m_styleButtons[i]->toggle(i == static_cast<int>(style));
+            if (m_styleButtons.at(i)) {
+                m_styleButtons.at(i)->toggle(i == static_cast<int>(style));
             }
         }
         this->refreshDescription();
     }
 
     void DecoPopup::refreshDescription() {
-        if (!m_descNode) {
-            return;
-        }
+        if (!m_descNode) return;
         m_descNode->removeAllChildren();
 
         auto const& preset = getPreset(m_selectedStyle);
         float cx = kWidth / 2.f;
 
         auto* title = CCLabelBMFont::create(preset.displayName, "goldFont.fnt");
-        title->setScale(0.5f);
-        title->limitLabelWidth(360.f, 0.5f, 0.3f);
-        title->setPosition({cx, 124.f});
+        title->setScale(0.46f);
+        title->limitLabelWidth(370.f, 0.46f, 0.3f);
+        title->setPosition({cx, 134.f});
         m_descNode->addChild(title);
 
-        float y = 106.f;
-        for (auto const& line : wrapText(preset.description, 90)) {
+        float y = 117.f;
+        for (auto const& line : wrapText(preset.description, 88)) {
             m_descNode->addChild(makeLabel(
-                line, "chatFont.fnt", 0.5f, 380.f, {0.5f, 0.5f}, {cx, y}, ccc3(200, 200, 200)
+                line, "chatFont.fnt", 0.48f, 385.f, {0.5f, 0.5f}, {cx, y}, ccc3(210, 210, 210)
             ));
-            y -= 13.f;
+            y -= 12.f;
         }
 
         auto mood = fmt::format("Mood: {}  |  FX: {}", preset.atmosphere.mood, preset.atmosphere.particleHint);
         m_descNode->addChild(makeLabel(
-            mood, "chatFont.fnt", 0.45f, 380.f, {0.5f, 0.5f}, {cx, y - 4.f}, ccc3(130, 200, 255)
+            mood, "chatFont.fnt", 0.44f, 385.f, {0.5f, 0.5f}, {cx, y - 3.f}, ccc3(130, 215, 255)
         ));
     }
-void DecoPopup::buildAtmosphereTab() {
+
+    void DecoPopup::buildAtmosphereTab() {
         auto* node = makeTabNode(m_root);
-        m_tabNodes[1] = node;
+        m_tabNodes.at(1) = node;
         auto* menu = makeMenu(node);
 
         double bpm = Mod::get()->getSavedValue<double>("bpm", 140.0);
         double offset = Mod::get()->getSavedValue<double>("offset", 0.0);
 
-        node->addChild(makeLabel("Song BPM", "bigFont.fnt", 0.35f, 70.f, {0.f, 0.5f}, {34.f, 236.f}));
+        node->addChild(makeLabel("Song BPM", "bigFont.fnt", 0.35f, 70.f, {0.f, 0.5f}, {36.f, 274.f}));
 
         m_bpmInput = TextInput::create(70.f, "140", "bigFont.fnt");
         m_bpmInput->setCommonFilter(CommonFilter::Float);
         m_bpmInput->setMaxCharCount(7);
         m_bpmInput->setString(numberToString(bpm, 0));
-        m_bpmInput->setPosition({128.f, 236.f});
+        m_bpmInput->setPosition({130.f, 274.f});
         node->addChild(m_bpmInput);
 
-        node->addChild(makeLabel("Start Offset (sec)", "bigFont.fnt", 0.35f, 130.f, {0.f, 0.5f}, {190.f, 236.f}));
+        node->addChild(makeLabel("Start Offset (sec)", "bigFont.fnt", 0.35f, 130.f, {0.f, 0.5f}, {192.f, 274.f}));
 
         m_offsetInput = TextInput::create(70.f, "0.0", "bigFont.fnt");
         m_offsetInput->setCommonFilter(CommonFilter::Float);
         m_offsetInput->setMaxCharCount(7);
         m_offsetInput->setString(numberToString(offset, 1));
-        m_offsetInput->setPosition({358.f, 236.f});
+        m_offsetInput->setPosition({362.f, 274.f});
         node->addChild(m_offsetInput);
 
         for (int i = 0; i < kOptionCount; ++i) {
-            float y = 194.f - i * 28.f;
+            float y = 230.f - i * 32.f;
 
             auto* toggler = CCMenuItemToggler::createWithStandardSprites(
                 this, menu_selector(DecoPopup::onOptionToggled), 0.6f
             );
             toggler->setTag(i);
-            toggler->setPosition({46.f, y});
-            toggler->toggle(Mod::get()->getSavedValue<bool>(kOptions[i].saveKey, true));
+            toggler->setPosition({48.f, y});
+            toggler->toggle(Mod::get()->getSavedValue<bool>(kOptions.at(i).saveKey, true));
             menu->addChild(toggler);
-            m_optionToggles[i] = toggler;
+            m_optionToggles.at(i) = toggler;
 
             node->addChild(makeLabel(
-                kOptions[i].name, "bigFont.fnt", 0.4f, 320.f, {0.f, 0.5f}, {68.f, y + 6.f}
+                kOptions.at(i).name, "bigFont.fnt", 0.4f, 330.f, {0.f, 0.5f}, {70.f, y + 6.f}
             ));
             node->addChild(makeLabel(
-                kOptions[i].description, "chatFont.fnt", 0.42f, 320.f, {0.f, 0.5f}, {68.f, y - 7.f}, ccc3(170, 170, 170)
+                kOptions.at(i).description, "chatFont.fnt", 0.42f, 330.f, {0.f, 0.5f}, {70.f, y - 7.f}, ccc3(170, 170, 170)
             ));
         }
     }
@@ -338,11 +336,12 @@ void DecoPopup::buildAtmosphereTab() {
 
     void DecoPopup::buildGuideTab() {
         auto* node = makeTabNode(m_root);
-        m_tabNodes[2] = node;
+        m_tabNodes.at(2) = node;
 
-        constexpr float kScrollW = 376.f;
-        constexpr float kScrollH = 180.f;
-        constexpr float kTextW = kScrollW - 20.f;
+        constexpr float kScrollW = 396.f;
+        constexpr float kScrollH = 216.f;
+        constexpr float kTextW = kScrollW - 24.f;
+        constexpr float kCenterX = kScrollW / 2.f;
 
         struct Block {
             bool heading;
@@ -351,28 +350,23 @@ void DecoPopup::buildAtmosphereTab() {
 
         std::vector<Block> blocks = {
             {true, "1. Prepare your layout"},
-            {false, "Build the level with standard blocks, slabs, spikes and slopes. Keep orbs, pads, portals and triggers exactly where you want them. The mod only reads your gameplay objects and never moves or deletes them."},
-            {false, "Leave surfaces exposed: block tops receive snow, crystals and spikes, and ceilings receive icicles and stalactites."},
+            {false, "Build your layout with standard blocks, spikes, and sawblades. Keep orbs, portals, and triggers where you want them. The mod locks all decoration directly onto your blocks, spikes, and saws without moving anything."},
+            {false, "Leave top and bottom surfaces open: exposed tops get snowdrifts and crystals, and ceilings get hanging icicles."},
             {true, "2. Choose a style"},
-            {false, "Pick one of the six presets on the first tab. Open Atmosphere & Sync to set your song BPM, start offset and which layers to add. Then press Decorate Level."},
-            {true, "3. Color channels"},
-            {false, "The mod writes its palette to its own reserved channels, so the colors you already use in Col 1 - Col 8 are never overwritten:"},
+            {false, "Pick any of the 8 styles on the Styles tab (Snow / Glacial is our flagship preset!). Open Atmosphere to set your song BPM and toggle layers, then press Decorate Level."},
+            {true, "3. Reserved Color Channels"},
+            {false, "The mod uses channels Col 201 - Col 210 so your existing Col 1 - Col 8 colors are never overwritten:"},
         };
 
         for (int i = 0; i < kSlotCount; ++i) {
             blocks.push_back({false, fmt::format(
-                "- Col {}  {}: {}",
-                channelFor(static_cast<Slot>(i)), kSlotInfo[i].name, kSlotInfo[i].role
+                "Col {} ({}): {}",
+                channelFor(static_cast<Slot>(i)), kSlotInfo.at(i).name, kSlotInfo.at(i).role
             )});
         }
 
-        blocks.push_back({false, "Background, ground, ground 2 and line colors are also set to match the style when Apply Atmosphere is on in the mod settings."});
         blocks.push_back({true, "4. Undo"});
-        blocks.push_back({false, "Press Ctrl+Z (Cmd+Z on Mac) or the editor's Undo arrow to remove what the last pass added."});
-        blocks.push_back({false, "Color channel and atmosphere changes are not tracked by the editor's Undo. Run the pass again with another style to overwrite them, or restore your colors by hand."});
-        blocks.push_back({true, "Tips"});
-        blocks.push_back({false, "Save a copy of your level before a big pass."});
-        blocks.push_back({false, "Set a fixed Random Seed in the mod settings for repeatable results, and lower Decoration Density for a lighter pass."});
+        blocks.push_back({false, "Press Ctrl+Z (Cmd+Z on Mac) or the editor Undo arrow to cleanly remove the entire last decoration pass."});
 
         struct Row {
             CCLabelBMFont* label;
@@ -384,18 +378,18 @@ void DecoPopup::buildAtmosphereTab() {
         for (auto const& block : blocks) {
             if (block.heading) {
                 auto* label = CCLabelBMFont::create(block.text.c_str(), "goldFont.fnt");
-                label->setScale(0.5f);
-                label->setAnchorPoint({0.f, 1.f});
-                rows.push_back({label, 10.f, 22.f});
+                label->setScale(0.48f);
+                label->setAnchorPoint({0.5f, 1.f});
+                rows.push_back({label, 12.f, 20.f});
             }
             else {
                 bool first = true;
-                for (auto const& line : wrapText(block.text, 66)) {
+                for (auto const& line : wrapText(block.text, 62)) {
                     auto* label = CCLabelBMFont::create(line.c_str(), "chatFont.fnt");
-                    label->setAnchorPoint({0.f, 1.f});
-                    label->setScale(0.55f);
-                    label->limitLabelWidth(kTextW, 0.55f, 0.3f);
-                    rows.push_back({label, first ? 2.f : 0.f, 13.f});
+                    label->setAnchorPoint({0.5f, 1.f});
+                    label->setScale(0.52f);
+                    label->limitLabelWidth(kTextW, 0.52f, 0.3f);
+                    rows.push_back({label, first ? 3.f : 0.f, 13.f});
                     first = false;
                 }
             }
@@ -404,20 +398,20 @@ void DecoPopup::buildAtmosphereTab() {
             rows.front().gapBefore = 0.f;
         }
 
-        float total = 16.f;
+        float total = 20.f;
         for (auto const& r : rows) {
             total += r.gapBefore + r.height;
         }
         float contentH = std::max(total, kScrollH);
 
         m_guideScroll = ScrollLayer::create({kScrollW, kScrollH});
-        m_guideScroll->setPosition({(kWidth - kScrollW) / 2.f - 4.f, kPanelCenterY - kScrollH / 2.f});
+        m_guideScroll->setPosition({(kWidth - kScrollW) / 2.f, kPanelCenterY - kScrollH / 2.f});
         m_guideScroll->m_contentLayer->setContentSize({kScrollW, contentH});
 
-        float y = contentH - 8.f;
+        float y = contentH - 10.f;
         for (auto const& r : rows) {
             y -= r.gapBefore;
-            r.label->setPosition({10.f, y});
+            r.label->setPosition({kCenterX, y});
             m_guideScroll->m_contentLayer->addChild(r.label);
             y -= r.height;
         }
@@ -425,25 +419,102 @@ void DecoPopup::buildAtmosphereTab() {
         node->addChild(m_guideScroll);
 
         auto* bar = Scrollbar::create(m_guideScroll);
-        bar->setPosition({kWidth / 2.f + kPanelW / 2.f - 10.f, kPanelCenterY});
+        bar->setPosition({kWidth / 2.f + kPanelW / 2.f - 8.f, kPanelCenterY});
+        node->addChild(bar);
+    }
+
+    void DecoPopup::buildUpdatesTab() {
+        auto* node = makeTabNode(m_root);
+        m_tabNodes.at(3) = node;
+
+        constexpr float kScrollW = 396.f;
+        constexpr float kScrollH = 216.f;
+        constexpr float kTextW = kScrollW - 24.f;
+        constexpr float kCenterX = kScrollW / 2.f;
+
+        struct Block {
+            bool heading;
+            std::string text;
+        };
+
+        std::vector<Block> blocks = {
+            {true, "What's New in v1.1.0"},
+            {false, "- Fixed Placement Offset: Blocks, spikes, and saws now spawn dead-center on your layout objects instead of floating above them!"},
+            {false, "- Flagship Snow / Glacial Overhaul: Added realistic puffy snowdrifts, translucent cyan glacier ice blocks, hanging icicles, and snowy alpine peaks."},
+            {false, "- Custom Sawblades & Spikes: Saws now get 3-layer glowing rings & cores, and spikes get inner shells with bright tip highlights."},
+            {false, "- Structured Multi-Tile Patterns: Replaced chaotic random placement with cohesive, structured block designs across platforms."},
+            {false, "- 2 Brand-New Styles: Added Solar Flare and Cyber Pulse (8 total presets now available!)."},
+            {false, "- UI Polish: Centered the How to Use guide and added this Updates tab."}
+        };
+
+        struct Row {
+            CCLabelBMFont* label;
+            float gapBefore;
+            float height;
+        };
+        std::vector<Row> rows;
+
+        for (auto const& block : blocks) {
+            if (block.heading) {
+                auto* label = CCLabelBMFont::create(block.text.c_str(), "goldFont.fnt");
+                label->setScale(0.52f);
+                label->setAnchorPoint({0.5f, 1.f});
+                rows.push_back({label, 8.f, 22.f});
+            }
+            else {
+                bool first = true;
+                for (auto const& line : wrapText(block.text, 62)) {
+                    auto* label = CCLabelBMFont::create(line.c_str(), "chatFont.fnt");
+                    label->setAnchorPoint({0.5f, 1.f});
+                    label->setScale(0.52f);
+                    label->limitLabelWidth(kTextW, 0.52f, 0.3f);
+                    rows.push_back({label, first ? 5.f : 0.f, 13.f});
+                    first = false;
+                }
+            }
+        }
+        if (!rows.empty()) {
+            rows.front().gapBefore = 0.f;
+        }
+
+        float total = 20.f;
+        for (auto const& r : rows) {
+            total += r.gapBefore + r.height;
+        }
+        float contentH = std::max(total, kScrollH);
+
+        m_updatesScroll = ScrollLayer::create({kScrollW, kScrollH});
+        m_updatesScroll->setPosition({(kWidth - kScrollW) / 2.f, kPanelCenterY - kScrollH / 2.f});
+        m_updatesScroll->m_contentLayer->setContentSize({kScrollW, contentH});
+
+        float y = contentH - 10.f;
+        for (auto const& r : rows) {
+            y -= r.gapBefore;
+            r.label->setPosition({kCenterX, y});
+            m_updatesScroll->m_contentLayer->addChild(r.label);
+            y -= r.height;
+        }
+        m_updatesScroll->moveToTop();
+        node->addChild(m_updatesScroll);
+
+        auto* bar = Scrollbar::create(m_updatesScroll);
+        bar->setPosition({kWidth / 2.f + kPanelW / 2.f - 8.f, kPanelCenterY});
         node->addChild(bar);
     }
 
     void DecoPopup::buildDecorateButton() {
         auto* menu = makeMenu(m_root);
 
-        auto* spr = ButtonSprite::create("Decorate Level", 220, true, "goldFont.fnt", "GJ_button_01.png", 38.f, 0.85f);
+        auto* spr = ButtonSprite::create("Decorate Level", 220, true, "goldFont.fnt", "GJ_button_01.png", 36.f, 0.82f);
         m_decorateButton = CCMenuItemSpriteExtra::create(spr, this, menu_selector(DecoPopup::onDecorate));
         m_decorateButton->setID("decorate-level-button"_spr);
-        m_decorateButton->setPosition({kWidth / 2.f, 38.f});
+        m_decorateButton->setPosition({kWidth / 2.f, 36.f});
         menu->addChild(m_decorateButton);
     }
 
     void DecoPopup::onTab(CCObject* sender) {
         int index = static_cast<CCNode*>(sender)->getTag();
-        if (index < 0 || index >= kTabCount) {
-            index = 0;
-        }
+        if (index < 0 || index >= kTabCount) index = 0;
         this->selectTab(static_cast<Tab>(index));
     }
 
@@ -451,31 +522,20 @@ void DecoPopup::buildAtmosphereTab() {
         m_activeTab = tab;
         for (int i = 0; i < kTabCount; ++i) {
             bool active = (i == static_cast<int>(tab));
-            if (m_tabNodes[i]) {
-                m_tabNodes[i]->setVisible(active);
-            }
-            if (m_tabButtons[i]) {
-                m_tabButtons[i]->toggle(active);
-            }
+            if (m_tabNodes.at(i)) m_tabNodes.at(i)->setVisible(active);
+            if (m_tabButtons.at(i)) m_tabButtons.at(i)->toggle(active);
         }
 
         bool atmosphere = (tab == Tab::Atmosphere);
-        if (m_bpmInput) {
-            m_bpmInput->setEnabled(atmosphere);
-        }
-        if (m_offsetInput) {
-            m_offsetInput->setEnabled(atmosphere);
-        }
-        if (m_guideScroll) {
-            m_guideScroll->setTouchEnabled(tab == Tab::Guide);
-        }
+        if (m_bpmInput) m_bpmInput->setEnabled(atmosphere);
+        if (m_offsetInput) m_offsetInput->setEnabled(atmosphere);
+        if (m_guideScroll) m_guideScroll->setTouchEnabled(tab == Tab::Guide);
+        if (m_updatesScroll) m_updatesScroll->setTouchEnabled(tab == Tab::Updates);
     }
 
     void DecoPopup::onStyle(CCObject* sender) {
         int index = static_cast<CCNode*>(sender)->getTag();
-        if (index < 0 || index >= kStyleCount) {
-            index = 0;
-        }
+        if (index < 0 || index >= kStyleCount) index = 0;
         this->selectStyle(static_cast<StyleId>(index));
     }
 
@@ -491,16 +551,16 @@ void DecoPopup::buildAtmosphereTab() {
             mod->setSavedValue<double>("offset", value);
         }
         for (int i = 0; i < kOptionCount; ++i) {
-            if (m_optionToggles[i]) {
-                mod->setSavedValue<bool>(kOptions[i].saveKey, m_optionToggles[i]->isToggled());
+            if (m_optionToggles.at(i)) {
+                mod->setSavedValue<bool>(kOptions.at(i).saveKey, m_optionToggles.at(i)->isToggled());
             }
         }
     }
 
     void DecoPopup::onClose(CCObject* sender) {
-    this->saveState();
-    Popup::onClose(sender);
-}
+        this->saveState();
+        Popup::onClose(sender);
+    }
 
     void DecoPopup::onDecorate(CCObject*) {
         double bpm = 0.0;
@@ -527,7 +587,7 @@ void DecoPopup::buildAtmosphereTab() {
         options.style = m_selectedStyle;
         options.bpm = bpm;
         options.startOffsetSec = offset;
-        options.blockVariety = m_optionToggles[0]->isToggled();
+        options.blockVariety = m_optionToggles.at(0)->isToggled();
         options.semiBackgrounds = m_optionToggles.at(1)->isToggled();
         options.safeZoneAirDeco = m_optionToggles.at(2)->isToggled();
         options.cameraVignette = m_optionToggles.at(3)->isToggled();

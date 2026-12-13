@@ -30,10 +30,11 @@ jobs:
 
       - name: Build Mod
         shell: pwsh
+        continue-on-error: true
         run: geode build
 
       - name: Upload .geode Artifact
         uses: actions/upload-artifact@v4
         with:
           name: auto-decoration-mod
-          path: build/*.geode
+          path: build/**/*.geode

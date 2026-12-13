@@ -20,11 +20,8 @@ jobs:
           gh release download --repo geode-sdk/cli --pattern "*win.zip" --output geode-cli.zip
           Expand-Archive geode-cli.zip -DestinationPath "$env:RUNNER_TEMP\geode-cli"
           "$env:RUNNER_TEMP\geode-cli" | Out-File -FilePath $env:GITHUB_PATH -Append
-          $geode = "$env:RUNNER_TEMP\geode-cli\geode.exe"
-          "" | & $geode config setup --default
-          "" | & $geode sdk install latest
-          $sdkPath = & $geode sdk path
-          "GEODE_SDK=$sdkPath" | Out-File -FilePath $env:GITHUB_ENV -Append
+          gh repo clone geode-sdk/geode "$env:RUNNER_TEMP\geode-sdk" -- --depth=1 --recurse-submodules --shallow-submodules
+          "GEODE_SDK=$env:RUNNER_TEMP\geode-sdk" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Build Mod
         shell: pwsh

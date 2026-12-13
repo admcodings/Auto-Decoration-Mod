@@ -7,6 +7,28 @@ on:
 
 jobs:
   build:
-    uses: geode-sdk/build-geode-mod/.github/workflows/build.yml@main
-    with:
-      platform: windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Geode CLI & SDK
+        shell: pwsh
+        run: |
+          $cliUrl = (Invoke-RestMethod "https://github.com").assets | Where-Object { $_.name -like "*win.zip" } | Select-Object -First 1 -ExpandProperty browser_download_url
+          Invoke-WebRequest -Uri $cliUrl -OutFile geode-cli.zip
+          Expand-Archive geode-cli.zip -DestinationPath "$env:RUNNER_TEMP\geode-cli"
+          "$env:RUNNER_TEMP\geode-cli" | Out-File -FilePath $env:GITHUB_PATH -Append
+          & "$env:RUNNER_TEMP\geode-cli\geode.exe" config setup --yes
+          & "$env:RUNNER_TEMP\geode-cli\geode.exe" sdk install latest
+          $sdkPath = & "$env:RUNNER_TEMP\geode-cli\geode.exe" sdk path
+          "GEODE_SDK=$sdkPath" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Build Mod
+        shell: pwsh
+        run: geode build
+
+      - name: Upload .geode Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: auto-decoration-mod
+          path: build/*.geode

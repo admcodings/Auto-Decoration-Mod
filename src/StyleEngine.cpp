@@ -89,33 +89,21 @@ namespace adm {
             }
         }
 
-        GameObject* spawnPart(
-            LevelEditorLayer* editor, CCArray* createdList, int objId,
+        void appendPart(
+            std::string& out, int objId,
             float x, float y, float rot, float scaleX, float scaleY,
             int zOrder, int zLayer, int mainCol, int detailCol,
             bool noTouch, bool flipX = false, bool flipY = false
         ) {
-            auto* obj = editor->createObject(objId, {x, y}, false);
-            if (!obj) return nullptr;
-
-            obj->setPosition({x, y});
-            obj->setRotation(rot);
-            obj->m_scaleX = scaleX;
-            obj->m_scaleY = scaleY;
-            obj->setScaleX(flipX ? -scaleX : scaleX);
-            obj->setScaleY(flipY ? -scaleY : scaleY);
-            obj->m_zOrder = zOrder;
-            obj->m_zLayer = static_cast<ZLayer>(zLayer);
-            obj->m_isNoTouch = noTouch;
-
-            if (obj->m_baseColor) obj->m_baseColor->m_colorID = mainCol;
-            if (detailCol > 0 && obj->m_detailColor) obj->m_detailColor->m_colorID = detailCol;
-
-            obj->updateMainColor();
-            obj->updateSecondaryColor();
-
-            if (createdList) createdList->addObject(obj);
-            return obj;
+            if (!out.empty()) out += ';';
+            out += fmt::format(
+                "1,{},2,{:.2f},3,{:.2f},6,{:.2f},21,{},24,{},25,{},128,{:.3f},129,{:.3f}",
+                objId, x, y, rot, mainCol, zLayer, zOrder, scaleX, scaleY
+            );
+            if (detailCol > 0) out += fmt::format(",22,{}", detailCol);
+            if (flipX) out += ",4,1";
+            if (flipY) out += ",5,1";
+            if (noTouch) out += ",121,1";
         }
 
     } // namespace
@@ -186,7 +174,8 @@ namespace adm {
 
         configurePalette(editor, preset, applyColors, applyAtmosphere);
 
-        auto* created = CCArray::create();
+        std::string batch;
+        batch.reserve(65536);
 
         std::vector<const BlockDesign*> topDesigns, bottomDesigns, anyDesigns;
         for (auto const& d : designs) {
@@ -241,8 +230,8 @@ namespace adm {
                 int mainCol = channelFor(part.color);
                 int detailCol = (part.detail != Slot::Count) ? channelFor(part.detail) : 0;
 
-                spawnPart(
-                    editor, created, part.objectId,
+                appendPart(
+                    batch, part.objectId,
                     pos.x + part.x * kGridSize, pos.y + part.y * kGridSize,
                     part.rotation, sx, sy, part.zOrder, part.zLayer,
                     mainCol, detailCol, noTouch,
@@ -252,12 +241,11 @@ namespace adm {
 
             float rimThick = 0.08f * preset.atmosphere.outlineThickness;
             int outCol = channelFor(Slot::Outline);
-            if (expTop) spawnPart(editor, created, Obj::RimLine, pos.x, pos.y + 14.0f, 0.f, 1.0f, rimThick, 6, LB1, outCol, 0, noTouch);
-            if (expBottom) spawnPart(editor, created, Obj::RimLine, pos.x, pos.y - 14.0f, 0.f, 1.0f, rimThick, 6, LB1, outCol, 0, noTouch);
-            if (expLeft) spawnPart(editor, created, Obj::RimLine, pos.x - 14.0f, pos.y, 90.f, 1.0f, rimThick, 6, LB1, outCol, 0, noTouch);
-            if (expRight) spawnPart(editor, created, Obj::RimLine, pos.x + 14.0f, pos.y, 90.f, 1.0f, rimThick, 6, LB1, outCol, 0, noTouch);
+            if (expTop) appendPart(batch, Obj::RimLine, pos.x, pos.y + 14.0f, 0.f, 1.0f, rimThick, 6, LB1, outCol, 0, noTouch);
+            if (expBottom) appendPart(batch, Obj::RimLine, pos.x, pos.y - 14.0f, 0.f, 1.0f, rimThick, 6, LB1, outCol, 0, noTouch);
+            if (expLeft) appendPart(batch, Obj::RimLine, pos.x - 14.0f, pos.y, 90.f, 1.0f, rimThick, 6, LB1, outCol, 0, noTouch);
+            if (expRight) appendPart(batch, Obj::RimLine, pos.x + 14.0f, pos.y, 90.f, 1.0f, rimThick, 6, LB1, outCol, 0, noTouch);
         }
-        // 4. Customowe kolce
         for (auto* spike : spikes) {
             auto pos = spike->getPosition();
             float rot = spike->getRotation();
@@ -265,12 +253,11 @@ namespace adm {
             float sy = std::abs(spike->getScaleY());
             int id = spike->m_objectID;
 
-            spawnPart(editor, created, Obj::GlowOrb, pos.x, pos.y, rot, 0.85f * sx * preset.atmosphere.glowScale, 0.85f * sy * preset.atmosphere.glowScale, -4, LB3, channelFor(Slot::Glow), 0, noTouch);
-            spawnPart(editor, created, id, pos.x, pos.y, rot, 0.72f * sx, 0.72f * sy, 3, LB1, channelFor(Slot::Accent1), 0, noTouch);
-            spawnPart(editor, created, id, pos.x, pos.y, rot, 0.38f * sx, 0.38f * sy, 5, LB1, channelFor(Slot::Highlight), 0, noTouch);
+            appendPart(batch, Obj::GlowOrb, pos.x, pos.y, rot, 0.85f * sx * preset.atmosphere.glowScale, 0.85f * sy * preset.atmosphere.glowScale, -4, LB3, channelFor(Slot::Glow), 0, noTouch);
+            appendPart(batch, id, pos.x, pos.y, rot, 0.72f * sx, 0.72f * sy, 3, LB1, channelFor(Slot::Accent1), 0, noTouch);
+            appendPart(batch, id, pos.x, pos.y, rot, 0.38f * sx, 0.38f * sy, 5, LB1, channelFor(Slot::Highlight), 0, noTouch);
         }
 
-        // 5. Customowe piły
         for (auto* saw : saws) {
             auto pos = saw->getPosition();
             float rot = saw->getRotation();
@@ -278,13 +265,12 @@ namespace adm {
             float sy = std::abs(saw->getScaleY());
             int id = saw->m_objectID;
 
-            spawnPart(editor, created, Obj::GlowOrb, pos.x, pos.y, 0.f, 1.45f * sx * preset.atmosphere.glowScale, 1.45f * sy * preset.atmosphere.glowScale, -5, LB3, channelFor(Slot::Glow), 0, noTouch);
-            spawnPart(editor, created, id, pos.x, pos.y, rot + 22.5f, 0.74f * sx, 0.74f * sy, 2, LB1, channelFor(Slot::Accent1), 0, noTouch);
-            spawnPart(editor, created, id, pos.x, pos.y, rot, 0.44f * sx, 0.44f * sy, 4, LB1, channelFor(Slot::Accent2), 0, noTouch);
-            spawnPart(editor, created, Obj::StarCross, pos.x, pos.y, 0.f, 0.48f * sx, 0.48f * sy, 6, LB1, channelFor(Slot::Highlight), 0, noTouch);
+            appendPart(batch, Obj::GlowOrb, pos.x, pos.y, 0.f, 1.45f * sx * preset.atmosphere.glowScale, 1.45f * sy * preset.atmosphere.glowScale, -5, LB3, channelFor(Slot::Glow), 0, noTouch);
+            appendPart(batch, id, pos.x, pos.y, rot + 22.5f, 0.74f * sx, 0.74f * sy, 2, LB1, channelFor(Slot::Accent1), 0, noTouch);
+            appendPart(batch, id, pos.x, pos.y, rot, 0.44f * sx, 0.44f * sy, 4, LB1, channelFor(Slot::Accent2), 0, noTouch);
+            appendPart(batch, Obj::StarCross, pos.x, pos.y, 0.f, 0.48f * sx, 0.48f * sy, 6, LB1, channelFor(Slot::Highlight), 0, noTouch);
         }
 
-        // 6. Tło (strzeliste szczyty lodowców / kryształów)
         if (options.semiBackgrounds) {
             float spanStart = std::max(0.f, minX - 90.f);
             float spanEnd = maxX + 180.f;
@@ -298,12 +284,11 @@ namespace adm {
                 float h = spireH(rng);
                 float w = spireW(rng);
 
-                spawnPart(editor, created, Obj::IceShard, x, baseGroundY + (h * 14.f), 0.f, w * 1.3f, h * 1.25f, -15, LB4, channelFor(Slot::Shadow), 0, true);
-                spawnPart(editor, created, Obj::IceShard, x + 48.f, baseGroundY + (h * 11.f), 0.f, w, h, -10, LB3, channelFor(Slot::Detail), 0, true);
+                appendPart(batch, Obj::IceShard, x, baseGroundY + (h * 14.f), 0.f, w * 1.3f, h * 1.25f, -15, LB4, channelFor(Slot::Shadow), 0, true);
+                appendPart(batch, Obj::IceShard, x + 48.f, baseGroundY + (h * 11.f), 0.f, w, h, -10, LB3, channelFor(Slot::Detail), 0, true);
             }
         }
 
-        // 7. Dekoracje w wolnym powietrzu (tylko płatki śniegu i gwiazdki)
         if (options.safeZoneAirDeco) {
             int minGX = static_cast<int>(std::floor(minX / kGridSize)) - 1;
             int maxGX = static_cast<int>(std::ceil(maxX / kGridSize)) + 4;
@@ -325,13 +310,12 @@ namespace adm {
 
                     Slot airSlot = (unitDist(rng) < 0.6f) ? Slot::Highlight : Slot::Accent1;
 
-                    spawnPart(editor, created, Obj::StarCross, wx, wy, r, s, s, -5, LB3, channelFor(airSlot), 0, true);
-                    spawnPart(editor, created, Obj::GlowOrb, wx, wy, 0.f, s * 1.8f, s * 1.8f, -6, LB4, channelFor(Slot::Glow), 0, true);
+                    appendPart(batch, Obj::StarCross, wx, wy, r, s, s, -5, LB3, channelFor(airSlot), 0, true);
+                    appendPart(batch, Obj::GlowOrb, wx, wy, 0.f, s * 1.8f, s * 1.8f, -6, LB4, channelFor(Slot::Glow), 0, true);
                 }
             }
         }
 
-             // 8. Beat-Synced Pulse Triggers (ID 1006)
         if (options.beatPulses && options.bpm > 0.0) {
             double beatIntervalSec = 60.0 / options.bpm;
             float beatSpacingUnits = static_cast<float>(beatIntervalSec * kPlayerSpeed1x);
@@ -342,13 +326,12 @@ namespace adm {
             auto const& glowPulseCol = preset.color(Slot::Highlight);
             auto const& bgPulseCol = preset.color(Slot::Accent1);
 
-            std::string pulseStr;
             int beatIndex = 0;
             for (float x = startX; x <= endX; x += beatSpacingUnits, ++beatIndex) {
                 if (x < 0.f) continue;
 
-                if (!pulseStr.empty()) pulseStr += ';';
-                pulseStr += fmt::format(
+                if (!batch.empty()) batch += ';';
+                batch += fmt::format(
                     "1,1006,2,{:.2f},3,{:.2f},7,{},8,{},9,{},45,0.020,46,0.040,47,0.220,51,{},52,0",
                     x, triggerY, glowPulseCol.r, glowPulseCol.g, glowPulseCol.b, channelFor(Slot::Glow)
                 );
@@ -357,32 +340,30 @@ namespace adm {
                     int br = std::min(255, preset.atmosphere.bg.r + bgPulseCol.r / 5);
                     int bg = std::min(255, preset.atmosphere.bg.g + bgPulseCol.g / 5);
                     int bb = std::min(255, preset.atmosphere.bg.b + bgPulseCol.b / 5);
-                    pulseStr += fmt::format(
+                    batch += fmt::format(
                         ";1,1006,2,{:.2f},3,{:.2f},7,{},8,{},9,{},45,0.030,46,0.050,47,0.300,51,1000,52,0",
                         x, triggerY + 30.f, br, bg, bb
                     );
                 }
             }
-
-            if (!pulseStr.empty()) {
-                if (auto* pulseObjs = editor->createObjectsFromString(pulseStr, true, true)) {
-                    created->addObjectsFromArray(pulseObjs);
-                }
-            }
         }
 
-        int count = static_cast<int>(created->count());
-        if (count == 0) {
+        if (batch.empty()) {
             return {false, 0, "No decoration objects were generated."};
         }
 
-        if (auto* undoObj = UndoObject::createWithArray(created, UndoCommand::New)) {
-            if (editor->m_undoObjects) {
-                editor->m_undoObjects->addObject(undoObj);
+        auto* created = editor->createObjectsFromString(batch, false, false);
+        int count = created ? static_cast<int>(created->count()) : 0;
+
+        if (created && count > 0) {
+            if (auto* undoObj = UndoObject::createWithArray(created, UndoCommand::New)) {
+                if (editor->m_undoObjects) {
+                    editor->m_undoObjects->addObject(undoObj);
+                }
             }
-        }
-        if (editor->m_editorUI) {
-            editor->m_editorUI->updateButtons();
+            if (editor->m_editorUI) {
+                editor->m_editorUI->updateButtons();
+            }
         }
 
         return {true, count, fmt::format("{}: decorated with {} objects!", preset.displayName, count)};

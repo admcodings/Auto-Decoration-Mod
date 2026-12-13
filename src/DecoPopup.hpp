@@ -18,10 +18,11 @@ namespace adm {
         enum class Tab : int {
             Styles = 0,
             Atmosphere = 1,
-            Guide = 2
+            Guide = 2,
+            Updates = 3
         };
 
-        static constexpr int kTabCount = 3;
+        static constexpr int kTabCount = 4;
         static constexpr int kOptionCount = 5;
 
         cocos2d::CCNode* m_root = nullptr;
@@ -36,10 +37,11 @@ namespace adm {
         std::array<CCMenuItemToggler*, kOptionCount> m_optionToggles{};
 
         geode::ScrollLayer* m_guideScroll = nullptr;
+        geode::ScrollLayer* m_updatesScroll = nullptr;
 
         CCMenuItemSpriteExtra* m_decorateButton = nullptr;
 
-        StyleId m_selectedStyle = StyleId::Artemis13;
+        StyleId m_selectedStyle = StyleId::SnowGlacial;
         Tab m_activeTab = Tab::Styles;
 
         bool setup();
@@ -49,6 +51,7 @@ namespace adm {
         void buildStyleTab();
         void buildAtmosphereTab();
         void buildGuideTab();
+        void buildUpdatesTab();
         void buildDecorateButton();
 
         void selectTab(Tab tab);

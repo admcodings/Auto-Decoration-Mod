@@ -158,15 +158,16 @@ namespace adm {
         }
 
     } // namespace 
-DecoPopup* DecoPopup::create() {
+    DecoPopup* DecoPopup::create() {
         auto* ret = new DecoPopup();
-        if (ret->init(kWidth, kHeight, "GJ_square02.png")) {
+        if (ret->init(kWidth, kHeight, "GJ_square02.png") && ret->setup()) {
             ret->autorelease();
             return ret;
         }
         CC_SAFE_DELETE(ret);
         return nullptr;
     }
+
 
     bool DecoPopup::setup() {
         this->setTitle("Auto Decoration Mod");

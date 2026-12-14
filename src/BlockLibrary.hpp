@@ -414,116 +414,339 @@ namespace adm {
             return v;
         }
 
-                inline const std::vector<BlockDesign>& acheron() {
-            static const std::vector<BlockDesign> v = {
-                {"Acheron Hell Brick", Panel, Any, {
-                    Halo(1.45f), Bas(), Fil(0.88f),
-                    P(BV, 0.f, 0.f, 0.f, 0.82f, 0.82f, 0, Shadow, LB2),
-                    P(LN, 0.f, 0.f, 0.f, 0.94f, 0.08f, 1, Outline, LB2),
-                    P(LN, 0.f, 0.22f, 90.f, 0.44f, 0.08f, 1, Outline, LB2),
-                    P(GL, 0.f, 0.f, 0.f, 0.75f, 0.75f, 2, Accent1, LB1)
-                }},
-                {"Acheron Cracked Brimstone", Fractured, Any, {
-                    Halo(1.45f), Bas(), Fil(0.88f),
-                    P(LN, -0.12f, 0.10f, 65.f, 0.62f, 0.08f, 1, Shadow, LB1),
-                    P(LN, -0.12f, 0.10f, 65.f, 0.60f, 0.03f, 2, Highlight, LB1),
-                    P(GL, 0.f, 0.f, 0.f, 0.80f, 0.80f, 2, Accent1, LB1)
-                }},
-                {"Acheron Blood Spires", Cluster, Top, {
-                    Halo(1.45f), Bas(), Fil(0.90f),
-                    P(RM, 0.f, 0.44f, 0.f, 0.98f, 0.13f, 1, Accent2, LB1),
-                    P(LN, -0.24f, 0.56f, 90.f, 0.48f, 0.15f, 2, Accent2, LB1),
-                    P(LN, 0.24f, 0.56f, 90.f, 0.48f, 0.15f, 2, Accent2, LB1),
-                    P(LN, 0.f, 0.66f, 90.f, 0.64f, 0.18f, 3, Accent1, LB1),
-                    P(GL, 0.f, 0.55f, 0.f, 1.05f, 0.65f, 2, Glow, LB1)
-                }},
-                {"Acheron Crimson Rune", Core, Any, {
-                    Halo(1.50f), Bas(), Fil(0.86f),
-                    P(BV, 0.f, 0.f, 45.f, 0.58f, 0.58f, 1, Shadow, LB2),
-                    P(GL, 0.f, 0.f, 0.f, 0.82f, 0.82f, 2, Accent1, LB1),
-                    P(ST, 0.f, 0.f, 45.f, 0.30f, 0.30f, 3, Highlight, LB1),
-                    P(ST, 0.f, 0.f, 0.f, 0.22f, 0.22f, 4, Accent1, LB1)
-                }},
-                {"Acheron Iron Cage", Panel, Any, {
-                    Halo(1.40f), Bas(), Fil(0.84f),
-                    P(LN, -0.34f, 0.f, 90.f, 0.94f, 0.09f, 1, Outline, LB2),
-                    P(LN, 0.34f, 0.f, 90.f, 0.94f, 0.09f, 1, Outline, LB2),
-                    P(LN, 0.f, 0.f, 0.f, 0.94f, 0.11f, 2, Accent1, LB1),
-                    P(GL, 0.f, 0.f, 0.f, 0.70f, 0.45f, 3, Glow, LB1)
-                }},
-                {"Acheron Abyssal Smoke", Overhang, Top, {
-                    Halo(1.45f), Bas(), Fil(0.88f),
-                    P(CL, 0.f, 0.40f, 0.f, 0.88f, 0.30f, 1, Shadow, LB2),
-                    P(GL, 0.f, 0.36f, 0.f, 1.05f, 0.55f, 2, Accent1, LB1),
-                    P(RM, 0.f, 0.45f, 0.f, 0.98f, 0.14f, 3, Highlight, LB1)
-                }},
-                {"Acheron Spike Crest", Cluster, Top, {
-                    Halo(1.45f), Bas(), Fil(0.90f),
-                    P(LN, -0.26f, 0.52f, 90.f, 0.42f, 0.14f, 1, Accent1, LB1),
-                    P(LN, 0.f, 0.58f, 90.f, 0.50f, 0.16f, 2, Highlight, LB1),
-                    P(LN, 0.26f, 0.52f, 90.f, 0.42f, 0.14f, 1, Accent1, LB1),
-                    P(GL, 0.f, 0.48f, 0.f, 0.95f, 0.50f, 1, Glow, LB1)
-                }},
-                {"Acheron Magma Vein", Fractured, Any, {
-                    Halo(1.45f), Bas(), Fil(0.86f),
-                    P(GL, 0.f, 0.f, 0.f, 0.85f, 0.65f, 1, Accent1, LB1),
-                    P(LN, 0.f, 0.f, 35.f, 0.84f, 0.07f, 2, Accent2, LB1),
-                    P(LN, 0.14f, 0.10f, -30.f, 0.40f, 0.05f, 3, Highlight, LB1)
-                }},
-                {"Acheron Dark Plate", Solid, Any, {
-                    Halo(1.45f), Outl(), Fil(0.90f),
-                    P(SB, 0.f, 0.24f, 0.f, 0.84f, 0.36f, 1, Shadow, LB2),
-                    P(LN, 0.f, -0.36f, 0.f, 0.86f, 0.10f, 2, Accent1, LB1),
-                    P(GL, 0.f, -0.32f, 0.f, 0.85f, 0.40f, 2, Glow, LB1)
-                }},
-                {"Acheron Altar Core", Core, Top, {
-                    Halo(1.45f), Bas(), Fil(0.86f),
-                    P(BV, 0.f, 0.08f, 45.f, 0.42f, 0.42f, 1, Accent1, LB2),
-                    P(ST, 0.f, 0.08f, 45.f, 0.24f, 0.24f, 2, Highlight, LB1),
-                    P(RM, 0.f, 0.45f, 0.f, 0.96f, 0.12f, 2, Accent2, LB1),
-                    P(GL, 0.f, 0.20f, 0.f, 0.90f, 0.60f, 1, Glow, LB1)
-                }},
-                {"Acheron Ceiling Fangs", Hanging, Bottom, {
-                    Halo(1.45f), Bas(), Fil(0.88f),
-                    P(RM, 0.f, -0.44f, 0.f, 0.98f, 0.13f, 1, Accent2, LB1),
-                    P(LN, -0.18f, -0.60f, 90.f, 0.56f, 0.16f, 2, Accent1, LB1),
-                    P(LN, 0.18f, -0.56f, 90.f, 0.48f, 0.14f, 2, Highlight, LB1),
-                    P(GL, 0.f, -0.52f, 0.f, 0.95f, 0.55f, 1, Glow, LB1)
-                }},
-                {"Acheron Blood Cross", Core, Any, {
-                    Halo(1.45f), Bas(), Fil(0.86f),
-                    P(LN, 0.f, 0.f, 0.f, 0.86f, 0.09f, 1, Accent1, LB1),
-                    P(LN, 0.f, 0.f, 90.f, 0.86f, 0.09f, 1, Accent1, LB1),
-                    P(GL, 0.f, 0.f, 0.f, 0.78f, 0.78f, 2, Glow, LB1),
-                    P(ST, 0.f, 0.f, 0.f, 0.24f, 0.24f, 3, Highlight, LB1)
-                }},
-                {"Acheron Obsidian Slab", Panel, Any, {
-                    Halo(1.40f), Bas(),
-                    P(SB, 0.f, 0.20f, 0.f, 0.88f, 0.40f, -2, Shadow, LB2),
-                    P(SB, 0.f, -0.20f, 0.f, 0.88f, 0.40f, -2, Fill, LB2),
-                    P(LN, 0.f, 0.f, 0.f, 0.90f, 0.08f, 1, Accent1, LB1),
-                    P(GL, 0.f, 0.f, 0.f, 0.85f, 0.40f, 2, Glow, LB1)
-                }},
-                {"Acheron Crimson Slash", Solid, Any, {
-                    Halo(1.45f), Bas(), Fil(0.88f),
-                    P(LN, 0.f, 0.f, 45.f, 0.98f, 0.16f, 1, Accent2, LB1),
-                    P(LN, 0.f, 0.f, 45.f, 0.98f, 0.06f, 2, Highlight, LB1),
-                    P(GL, 0.f, 0.f, 0.f, 0.75f, 0.75f, 2, Glow, LB1)
-                }},
-                {"Acheron Infernal Core", Core, Any, {
-                    Halo(1.50f), Outl(), Fil(0.86f),
-                    P(GL, 0.f, 0.f, 0.f, 0.85f, 0.85f, 1, Accent1, LB1),
-                    P(ST, 0.f, 0.f, 0.f, 0.36f, 0.36f, 2, Highlight, LB1)
-                }},
-                {"Acheron Brimstone Rim", Overhang, Top, {
-                    Halo(1.45f), Bas(), Fil(0.88f),
-                    P(BV, 0.f, 0.f, 0.f, 0.80f, 0.80f, 0, Shadow, LB2),
-                    P(GL, 0.f, 0.36f, 0.f, 0.95f, 0.45f, 1, Accent1, LB1),
-                    P(RM, 0.f, 0.45f, 0.f, 1.00f, 0.15f, 2, Highlight, LB1)
-                }},
-            };
-            return v;
-        }
+        // ===== Acheron: generated from Acheron_2.gdlvl (48k objects) =====
+// Palette sampled from the level's colour triggers (RGB):
+//   Shadow    (21, 3, 2)
+//   Outline   (0, 0, 0)
+//   Accent1   (240, 0, 0)
+//   Accent2   (189, 83, 27)
+//   Highlight (255, 250, 250)
+//   Glow      (217, 79, 79)
+//   Fill      (78, 14, 0)
+inline const std::vector<BlockDesign>& acheron() {
+    static const std::vector<BlockDesign> v = {
+        {"Acheron Hell Rune", Hanging, Bottom, { // used 33x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(LN, -0.33f, -0.50f, 90.f, 0.90f, 0.08f, 0, Shadow, LB2),
+            P(LN, -0.02f, -0.50f, 90.f, 0.90f, 0.08f, 0, Shadow, LB2),
+            P(LN, -0.22f, -0.50f, 90.f, 0.90f, 0.08f, 0, Highlight, LB1),
+            P(LN, -0.32f, -0.50f, 90.f, 0.90f, 0.08f, 0, Highlight, LB1),
+            P(RM, -0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Shadow, LB2),
+            P(BV, -0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Shadow, LB2),
+            P(LN, -0.27f, -0.50f, 90.f, 0.90f, 0.08f, 0, Highlight, LB1)
+        }},
+        {"Acheron Cinder Lattice", Fractured, Any, { // used 18x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(ST, 0.50f, 0.15f, 0.f, 0.90f, 0.80f, 0, Outline, LB2),
+            P(SB, 0.50f, 0.00f, 90.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(SB, 0.00f, 0.00f, 90.f, 0.90f, 0.80f, 0, Outline, LB2),
+            P(ST, 0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Outline, LB2),
+            P(GL, 0.50f, -0.50f, 0.f, 1.10f, 1.00f, 0, Outline, LB2),
+            P(SB, -0.50f, 0.00f, 270.f, 0.90f, 0.80f, 0, Fill, LB1)
+        }},
+        {"Acheron Brimstone Spire", Cluster, Any, { // used 9x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(SB, -0.43f, -0.45f, 180.f, 0.90f, 0.80f, 0, Outline, LB2),
+            P(LN, -0.42f, 0.01f, 270.f, 0.45f, 0.08f, 0, Outline, LB2),
+            P(SB, 0.20f, 0.23f, 180.f, 0.90f, 0.80f, 0, Outline, LB2),
+            P(LN, 0.08f, 0.01f, 90.f, 0.45f, 0.08f, 0, Outline, LB2),
+            P(GL, -0.02f, 0.50f, 176.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(GL, -0.13f, 0.37f, 0.f, 1.10f, 1.00f, 0, Outline, LB2),
+            P(SB, -0.33f, -0.50f, 90.f, 0.90f, 0.80f, 0, Outline, LB2)
+        }},
+        {"Acheron Ember Vein", Core, Any, { // used 7x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(ST, -0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Shadow, LB2),
+            P(LN, -0.12f, -0.12f, 270.f, 0.90f, 0.08f, 0, Fill, LB1),
+            P(BV, -0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(LN, -0.50f, 0.33f, 0.f, 0.90f, 0.08f, 0, Fill, LB1),
+            P(SB, -0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(LN, 0.34f, 0.33f, 90.f, 0.90f, 0.08f, 0, Shadow, LB2),
+            P(LN, 0.34f, -0.50f, 90.f, 0.90f, 0.08f, 0, Shadow, LB2)
+        }},
+        {"Acheron Blood Core", Overhang, Any, { // used 7x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(SB, -0.50f, 0.24f, 0.f, 0.90f, 0.80f, 0, Outline, LB2),
+            P(GL, -0.50f, 0.24f, 0.f, 0.90f, 0.80f, 0, Outline, LB2),
+            P(ST, -0.50f, 0.24f, 0.f, 0.90f, 0.80f, 0, Outline, LB2),
+            P(LN, -0.50f, -0.50f, 0.f, 0.90f, 0.08f, 0, Shadow, LB2),
+            P(SB, -0.50f, 0.30f, 0.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(LN, 0.50f, -0.50f, 180.f, 0.90f, 0.08f, 0, Shadow, LB2)
+        }},
+        {"Acheron Obsidian Grate", Solid, Any, { // used 7x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(BV, -0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Shadow, LB2),
+            P(GL, -0.50f, 0.10f, 0.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(LN, -0.42f, 0.10f, 90.f, 0.90f, 0.08f, 0, Shadow, LB2),
+            P(BV, 0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Shadow, LB2),
+            P(GL, 0.50f, -0.10f, 0.f, 0.90f, 0.80f, 0, Fill, LB1)
+        }},
+        {"Acheron Magma Plate", Hanging, Bottom, { // used 7x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(LN, 0.49f, -0.50f, 0.f, 0.90f, 0.08f, -2, Shadow, LB2),
+            P(SB, -0.44f, -0.42f, 0.f, 0.90f, 0.80f, 0, Shadow, LB2),
+            P(BV, 0.49f, -0.50f, 180.f, 0.90f, 0.80f, 0, Shadow, LB2),
+            P(BV, 0.49f, 0.50f, 0.f, 0.90f, 0.80f, 0, Shadow, LB2),
+            P(LN, 0.49f, -0.50f, 180.f, 0.90f, 0.08f, 0, Shadow, LB2)
+        }},
+        {"Acheron Soul Fang", Hanging, Bottom, { // used 6x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(SB, -0.38f, -0.23f, 90.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(LN, -0.33f, -0.50f, 90.f, 0.90f, 0.08f, 0, Highlight, LB1),
+            P(RM, -0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Shadow, LB2),
+            P(BV, -0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Shadow, LB2),
+            P(LN, 0.22f, -0.50f, 270.f, 0.90f, 0.08f, 0, Highlight, LB1),
+            P(LN, 0.27f, -0.50f, 270.f, 0.90f, 0.08f, 0, Highlight, LB1),
+            P(LN, 0.32f, -0.50f, 270.f, 0.90f, 0.08f, 0, Highlight, LB1)
+        }},
+        {"Acheron Crimson Shard", Fractured, Any, { // used 6x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(BV, -0.30f, -0.36f, 0.f, 0.64f, 0.57f, 0, Shadow, LB2),
+            P(LN, 0.03f, 0.40f, 264.f, 0.39f, 0.08f, 0, Fill, LB1),
+            P(GL, -0.50f, 0.09f, 0.f, 0.90f, 0.80f, 0, Highlight, LB1),
+            P(BV, 0.10f, -0.36f, 0.f, 0.64f, 0.57f, 0, Shadow, LB2),
+            P(GL, 0.50f, 0.09f, 0.f, 0.90f, 0.80f, 0, Highlight, LB1)
+        }},
+        {"Acheron Abyssal Brick", Hanging, Bottom, { // used 6x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(SB, -0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(ST, -0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Shadow, LB2),
+            P(SB, -0.50f, -0.50f, 270.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(LN, 0.33f, -0.50f, 90.f, 0.90f, 0.08f, 0, Outline, LB2),
+            P(RM, 0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(SB, 0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(ST, 0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Highlight, LB1)
+        }},
+        {"Acheron Infernal Crest", Core, Any, { // used 6x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(LN, 0.50f, 0.03f, 180.f, 0.90f, 0.08f, 0, Shadow, LB2),
+            P(LN, 0.50f, 0.34f, 0.f, 0.90f, 0.08f, 0, Accent1, LB1),
+            P(LN, -0.33f, -0.33f, 0.f, 0.90f, 0.08f, 0, Accent1, LB1),
+            P(LN, 0.50f, -0.33f, 0.f, 0.90f, 0.08f, 0, Accent1, LB1),
+            P(BV, 0.50f, -0.50f, 180.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(RM, 0.50f, -0.28f, 180.f, 0.77f, 0.68f, 1, Fill, LB1)
+        }},
+        {"Acheron Ash Rift", Overhang, Any, { // used 6x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(BV, -0.39f, 0.45f, 340.f, 0.90f, 0.80f, 0, Accent1, LB1),
+            P(BV, 0.32f, 0.43f, 338.f, 0.90f, 0.80f, 0, Accent1, LB1),
+            P(RM, 0.03f, -0.20f, 160.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(GL, 0.02f, -0.15f, 171.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(GL, -0.32f, -0.35f, 119.f, 0.90f, 0.80f, 0, Fill, LB1)
+        }},
+        {"Acheron Scorched Relic", Cluster, Top, { // used 6x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(GL, 0.50f, 0.50f, 180.f, 0.90f, 0.80f, 0, Highlight, LB1),
+            P(BV, 0.50f, 0.50f, 0.f, 0.90f, 0.80f, 0, Shadow, LB2),
+            P(GL, 0.50f, 0.13f, 0.f, 0.90f, 0.80f, 0, Highlight, LB1),
+            P(SB, -0.50f, -0.25f, 180.f, 0.90f, 0.80f, 0, Highlight, LB1),
+            P(GL, -0.50f, 0.50f, 180.f, 0.90f, 0.80f, 0, Highlight, LB1),
+            P(BV, -0.50f, 0.50f, 0.f, 0.90f, 0.80f, 0, Shadow, LB2)
+        }},
+        {"Acheron Molten Slab", Hanging, Bottom, { // used 5x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(LN, -0.33f, -0.33f, 270.f, 0.90f, 0.08f, 0, Highlight, LB1),
+            P(BV, -0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Shadow, LB2),
+            P(LN, -0.50f, -0.47f, 180.f, 0.90f, 0.08f, 0, Shadow, LB2),
+            P(RM, -0.50f, -0.50f, 270.f, 0.90f, 0.80f, 0, Shadow, LB2),
+            P(LN, -0.50f, -0.50f, 90.f, 0.90f, 0.08f, 0, Shadow, LB2),
+            P(RM, -0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Shadow, LB2),
+            P(SB, 0.44f, 0.43f, 90.f, 0.90f, 0.80f, 1, Fill, LB1)
+        }},
+        {"Acheron Wrath Sigil", Panel, Any, { // used 5x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(SB, 0.50f, -0.50f, 90.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(SB, 0.50f, 0.00f, 90.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(LN, -0.50f, 0.00f, 90.f, 0.90f, 0.08f, 0, Fill, LB1),
+            P(SB, -0.06f, 0.22f, 90.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(SB, -0.50f, 0.00f, 270.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(LN, -0.50f, 0.00f, 270.f, 0.90f, 0.08f, 0, Fill, LB1),
+            P(ST, 0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Shadow, LB2)
+        }},
+        {"Acheron Styx Brand", Fractured, Any, { // used 5x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(LN, -0.33f, -0.50f, 270.f, 0.90f, 0.08f, 0, Shadow, LB2),
+            P(LN, -0.32f, 0.45f, 90.f, 0.90f, 0.08f, 0, Highlight, LB1),
+            P(LN, -0.02f, -0.50f, 90.f, 0.90f, 0.08f, 0, Fill, LB1),
+            P(RM, -0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Shadow, LB2),
+            P(LN, -0.22f, 0.45f, 90.f, 0.90f, 0.08f, 0, Highlight, LB1),
+            P(LN, -0.27f, 0.45f, 90.f, 0.90f, 0.08f, 0, Highlight, LB1),
+            P(BV, -0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Shadow, LB2)
+        }},
+        {"Acheron Hell Rune", Cluster, Any, { // used 5x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(SB, 0.04f, 0.37f, 0.f, 0.90f, 0.80f, -2, Outline, LB2),
+            P(BV, -0.50f, -0.50f, 0.f, 0.90f, 0.80f, -2, Outline, LB2),
+            P(SB, 0.34f, 0.33f, 0.f, 0.90f, 0.80f, -2, Outline, LB2),
+            P(LN, -0.50f, 0.33f, 0.f, 0.90f, 0.08f, -2, Outline, LB2),
+            P(SB, 0.00f, -0.50f, 0.f, 0.90f, 0.80f, 0, Outline, LB2),
+            P(GL, -0.50f, 0.00f, 0.f, 0.93f, 0.82f, 0, Highlight, LB1),
+            P(SB, -0.50f, -0.50f, 90.f, 0.90f, 0.80f, 3, Outline, LB2)
+        }},
+        {"Acheron Cinder Lattice", Hanging, Bottom, { // used 5x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(SB, 0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(LN, -0.34f, -0.50f, 90.f, 0.90f, 0.08f, 0, Shadow, LB2),
+            P(SB, 0.50f, 0.45f, 0.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(GL, 0.03f, -0.50f, 0.f, 0.90f, 0.80f, 2, Shadow, LB2),
+            P(LN, -0.00f, -0.50f, 0.f, 0.90f, 0.08f, 2, Shadow, LB2)
+        }},
+        {"Acheron Brimstone Spire", Overhang, Any, { // used 5x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(GL, 0.50f, 0.43f, 0.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(LN, 0.50f, -0.27f, 0.f, 0.90f, 0.08f, 0, Fill, LB1),
+            P(BV, 0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Shadow, LB2),
+            P(LN, -0.50f, 0.07f, 0.f, 0.90f, 0.08f, 0, Fill, LB1),
+            P(BV, -0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Shadow, LB2)
+        }},
+        {"Acheron Ember Vein", Hanging, Bottom, { // used 5x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(SB, -0.50f, 0.08f, 270.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(BV, -0.50f, -0.42f, 0.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(ST, 0.50f, -0.35f, 180.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(LN, 0.33f, -0.35f, 90.f, 0.90f, 0.08f, 0, Accent2, LB1),
+            P(RM, -0.50f, -0.42f, 180.f, 0.90f, 0.80f, 1, Shadow, LB2),
+            P(SB, -0.22f, -0.42f, 90.f, 0.90f, 0.80f, 1, Fill, LB1)
+        }},
+        {"Acheron Blood Core", Hanging, Any, { // used 5x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(SB, 0.50f, 0.50f, 0.f, 0.90f, 0.80f, 0, Outline, LB2),
+            P(ST, 0.50f, 0.50f, 0.f, 0.90f, 0.80f, 0, Outline, LB2),
+            P(GL, 0.50f, 0.50f, 0.f, 1.10f, 1.00f, 0, Outline, LB2),
+            P(SB, 0.17f, -0.50f, 270.f, 0.90f, 0.80f, 0, Outline, LB2),
+            P(GL, -0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Outline, LB2),
+            P(ST, -0.50f, 0.50f, 0.f, 0.90f, 0.80f, 0, Outline, LB2),
+            P(ST, -0.50f, -0.50f, 0.f, 0.90f, 0.80f, 0, Outline, LB2)
+        }},
+        {"Acheron Obsidian Grate", Hanging, Bottom, { // used 5x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(ST, -0.02f, -0.44f, 74.f, 0.85f, 0.76f, 0, Highlight, LB1),
+            P(GL, 0.03f, -0.43f, 344.f, 0.74f, 0.66f, 0, Highlight, LB1),
+            P(SB, 0.19f, -0.38f, 344.f, 0.74f, 0.66f, 0, Outline, LB2),
+            P(SB, -0.02f, -0.44f, 344.f, 0.59f, 0.52f, 0, Highlight, LB1)
+        }},
+        {"Acheron Magma Plate", Fractured, Any, { // used 4x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(RM, -0.16f, -0.40f, 0.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(LN, 0.13f, 0.13f, 90.f, 0.90f, 0.08f, 0, Fill, LB1),
+            P(LN, -0.50f, 0.33f, 0.f, 0.90f, 0.08f, 0, Shadow, LB2),
+            P(GL, -0.50f, -0.17f, 0.f, 0.90f, 0.80f, 0, Fill, LB1)
+        }},
+        {"Acheron Soul Fang", Hanging, Bottom, { // used 4x in level
+            Halo(1.45f), Bas(), Fil(0.88f),
+            P(SB, 0.00f, -0.50f, 0.f, 0.90f, 0.80f, -2, Shadow, LB2),
+            P(SB, -0.18f, -0.41f, 135.f, 0.90f, 0.80f, 0, Shadow, LB2),
+            P(SB, -0.18f, -0.41f, 135.f, 0.90f, 0.80f, 0, Highlight, LB1),
+            P(RM, 0.40f, -0.43f, 0.f, 0.90f, 0.80f, 0, Fill, LB1),
+            P(LN, 0.40f, -0.32f, 0.f, 0.90f, 0.08f, 1, Fill, LB1)
+        }},
+    };
+    return v;
+}
+
+// ===== Acheron background deco (parallax) =====
+struct BgPiece { int type; float x, y, rot, w, h; int role; };
+struct BgLayer { const char* name; int zLayer; float speed; std::vector<BgPiece> pieces; };
+inline const std::vector<BgLayer>& acheronBackground() {
+    static const std::vector<BgLayer> v = {
+        {"Far", -3, 0.25f, {
+            {BV, -0.2f, -0.0f, 0.f, 0.75f, 0.75f, Highlight},
+            {BV, -0.0f, -0.2f, 0.f, 0.75f, 0.75f, Highlight},
+            {BV, -0.4f, 0.3f, 0.f, 0.75f, 0.75f, Glow},
+            {BV, -0.4f, -0.0f, 325.f, 0.75f, 0.75f, Glow},
+            {BV, -0.4f, -0.3f, 53.f, 0.38f, 0.38f, Glow},
+            {BV, -0.0f, 0.6f, 0.f, 0.75f, 0.75f, Glow},
+            {BV, -0.2f, 0.5f, 0.f, 0.75f, 0.75f, Glow},
+            {BV, -0.3f, 0.5f, 0.f, 0.75f, 0.75f, Glow},
+            {BV, -0.1f, -0.3f, 36.f, 0.75f, 0.75f, Glow},
+            {BV, -0.3f, -0.1f, 67.f, 0.75f, 0.75f, Glow},
+            {BV, -0.1f, -0.4f, 41.f, 0.38f, 0.38f, Glow},
+            {BV, -0.2f, -0.4f, 41.f, 0.38f, 0.38f, Glow},
+            {BV, -0.0f, -0.1f, 0.f, 0.75f, 0.75f, Highlight},
+            {BV, -0.3f, 0.0f, 0.f, 0.75f, 0.75f, Highlight},
+            {BV, -0.3f, 0.1f, 0.f, 0.75f, 0.75f, Highlight},
+            {BV, -0.2f, -0.3f, 49.f, 0.75f, 0.75f, Highlight},
+            {BV, -0.4f, 0.1f, 152.f, 0.75f, 0.75f, Highlight},
+            {BV, 0.0f, 0.1f, 325.f, 0.75f, 0.75f, Glow},
+            {BV, 0.1f, -0.3f, 0.f, 0.75f, 0.75f, Highlight},
+            {BV, 0.1f, 0.0f, 0.f, 0.75f, 0.75f, Highlight},
+            {BV, 0.1f, -0.4f, 0.f, 0.75f, 0.75f, Highlight},
+            {BV, -0.5f, 0.2f, 0.f, 0.75f, 0.75f, Glow},
+            {BV, 0.4f, -0.3f, 0.f, 0.75f, 0.75f, Glow},
+            {BV, 0.4f, 0.1f, 0.f, 0.75f, 0.75f, Glow},
+            {BV, -0.5f, 1.4f, 0.f, 1.50f, 1.50f, Shadow}
+        }},
+        {"Mid", 1, 0.6f, {
+            {ST, -1.7f, 1.6f, 180.f, 1.50f, 1.50f, Fill},
+            {LN, -1.7f, 0.5f, 180.f, 1.50f, 1.50f, Accent2},
+            {LN, -1.7f, -0.5f, 180.f, 1.50f, 1.50f, Accent2},
+            {LN, -1.7f, -1.5f, 180.f, 1.50f, 1.50f, Accent2},
+            {LN, -1.7f, -0.2f, 0.f, 1.50f, 1.50f, Accent2},
+            {LN, 0.5f, 0.6f, 270.f, 1.50f, 1.50f, Accent2},
+            {LN, -1.8f, 0.6f, 90.f, 1.50f, 1.50f, Accent2},
+            {LN, -0.7f, -0.5f, 180.f, 1.50f, 1.50f, Accent2},
+            {ST, -1.7f, 0.6f, 0.f, 1.50f, 1.50f, Fill},
+            {LN, -1.8f, 1.6f, 90.f, 1.50f, 1.50f, Accent2},
+            {LN, 0.2f, 1.6f, 90.f, 1.50f, 1.50f, Accent2},
+            {ST, 0.3f, -1.4f, 180.f, 1.50f, 1.50f, Fill},
+            {LN, 0.3f, -0.5f, 180.f, 1.50f, 1.50f, Accent2},
+            {LN, 0.5f, 1.6f, 270.f, 1.50f, 1.50f, Accent2},
+            {LN, 0.3f, -1.2f, 0.f, 1.50f, 1.50f, Accent2},
+            {LN, 0.2f, -0.2f, 90.f, 1.50f, 1.50f, Accent2},
+            {LN, -1.7f, -1.2f, 0.f, 1.50f, 1.50f, Accent2},
+            {ST, -1.7f, -1.4f, 180.f, 1.50f, 1.50f, Fill},
+            {LN, -0.7f, -1.5f, 180.f, 1.50f, 1.50f, Accent2},
+            {LN, -0.7f, -0.2f, 0.f, 1.50f, 1.50f, Accent2},
+            {ST, -0.7f, 0.6f, 180.f, 1.50f, 1.50f, Fill},
+            {LN, 0.5f, -0.4f, 270.f, 1.50f, 1.50f, Accent2},
+            {LN, -0.7f, -1.2f, 0.f, 1.50f, 1.50f, Accent2},
+            {LN, -0.5f, 1.6f, 270.f, 1.50f, 1.50f, Accent2},
+            {ST, -0.6f, -1.4f, 180.f, 1.50f, 1.50f, Fill}
+        }},
+        {"Fore", 5, 1.2f, {
+            {GL, 0.2f, 0.1f, 95.f, 0.20f, 0.20f, Shadow},
+            {LN, 0.1f, -0.1f, 190.f, 0.20f, 0.20f, Shadow},
+            {LN, 0.4f, -0.2f, 327.f, 0.20f, 0.20f, Shadow},
+            {GL, 0.0f, 0.2f, 126.f, 0.20f, 0.20f, Shadow},
+            {GL, 0.1f, 0.2f, 6.f, 0.20f, 0.20f, Shadow},
+            {LN, 0.4f, -0.1f, 165.f, 0.20f, 0.20f, Shadow},
+            {GL, 0.0f, 0.1f, 95.f, 0.20f, 0.20f, Shadow},
+            {GL, 0.0f, 0.0f, 42.f, 0.20f, 0.20f, Shadow},
+            {GL, 0.1f, 0.0f, 29.f, 0.20f, 0.20f, Shadow},
+            {GL, 0.2f, 0.2f, 42.f, 0.20f, 0.20f, Shadow},
+            {LN, 0.2f, -0.1f, 180.f, 0.20f, 0.20f, Shadow},
+            {LN, 0.3f, -0.4f, 178.f, 0.20f, 0.20f, Shadow},
+            {GL, 0.0f, -0.2f, 0.f, 0.20f, 0.20f, Shadow},
+            {GL, 0.3f, 0.0f, 315.f, 0.20f, 0.20f, Shadow},
+            {GL, 0.2f, 0.0f, 141.f, 0.20f, 0.20f, Shadow},
+            {SB, -1.0f, 1.2f, 270.f, 1.50f, 1.50f, Outline},
+            {GL, -1.6f, 0.6f, 90.f, 1.50f, 1.50f, Accent2},
+            {SB, -2.0f, 1.0f, 90.f, 1.50f, 1.50f, Outline},
+            {LN, -1.6f, 1.0f, 0.f, 1.50f, 1.50f, Outline},
+            {GL, -2.1f, -0.9f, 0.f, 1.50f, 1.50f, Accent2},
+            {SB, -1.2f, 1.0f, 0.f, 1.50f, 1.50f, Outline},
+            {LN, -1.8f, 1.3f, 0.f, 1.50f, 1.50f, Accent2},
+            {GL, -1.1f, -1.9f, 0.f, 1.50f, 1.50f, Accent2},
+            {ST, 1.3f, 0.4f, 225.f, 0.75f, 0.75f, Outline}
+        }},
+    };
+    return v;
+}
+
+// ===== Acheron trigger/atmosphere data =====
+// Level has: 309 Color triggers, 632 Pulse triggers, 3 Move triggers, 45 Alpha triggers
+inline const std::vector<std::array<int,3>>& acheronBaseColors() {
+    static const std::vector<std::array<int,3>> v = {
+        {21,3,2}, // Shadow
+        {0,0,0}, // Outline
+        {240,0,0}, // Accent1
+        {189,83,27}, // Accent2
+        {255,250,250}, // Highlight
+        {217,79,79}, // Glow
+        {78,14,0}, // Fill
+    };
+    return v;
+}
 
 
         inline const std::vector<BlockDesign>& amethyst() {

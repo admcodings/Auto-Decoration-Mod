@@ -126,8 +126,32 @@ namespace adm {
             if (noTouch) out += ",121,1";
         }
 
-    } // namespace
+        // Draws a directional glowing arrow emblem at (cx, cy)
+        void appendGlowArrow(std::string& out, float cx, float cy, float angleDeg, float size, int colMain, int colGlow) {
+            float rad = angleDeg * 3.14159265f / 180.f;
+            float cosA = std::cos(rad);
+            float sinA = std::sin(rad);
 
+            // Soft additive glow behind arrow
+            appendPart(out, Obj::GlowOrb, cx, cy, 0.f, size * 2.2f, size * 2.2f, -6, LB3, colGlow, 0, true);
+
+            // Center shaft
+            appendPart(out, Obj::LineBeam, cx, cy, angleDeg, size * 0.95f, size * 0.14f, -3, LB3, colMain, 0, true);
+
+            // Arrowhead wings (+45 and -45 deg from tip)
+            float tipX = cx + cosA * (size * 11.f);
+            float tipY = cy + sinA * (size * 11.f);
+            float wingOff = size * 5.5f;
+            float w1x = tipX - std::cos((angleDeg + 35.f) * 3.14159265f / 180.f) * wingOff;
+            float w1y = tipY - std::sin((angleDeg + 35.f) * 3.14159265f / 180.f) * wingOff;
+            float w2x = tipX - std::cos((angleDeg - 35.f) * 3.14159265f / 180.f) * wingOff;
+            float w2y = tipY - std::sin((angleDeg - 35.f) * 3.14159265f / 180.f) * wingOff;
+
+            appendPart(out, Obj::LineBeam, w1x, w1y, angleDeg + 38.f, size * 0.55f, size * 0.13f, -2, LB3, colMain, 0, true);
+            appendPart(out, Obj::LineBeam, w2x, w2y, angleDeg - 38.f, size * 0.55f, size * 0.13f, -2, LB3, colMain, 0, true);
+        }
+
+    } // namespace
     ApplyResult StyleEngine::applyStyle(LevelEditorLayer* editor, DecoOptions const& options) {
         if (!editor || !editor->m_objects) {
             return {false, 0, "Level editor objects could not be accessed."};
@@ -205,11 +229,83 @@ namespace adm {
         configurePalette(editor, preset, applyColors, applyAtmosphere);
 
         std::string batch;
-        batch.reserve(98304);
+        batch.reserve(131072);
 
         // Alpha trigger at X=0 to make Group 999 (the original layout) 100% invisible in-game
         batch += fmt::format("1,1007,2,0.00,3,{:.2f},51,{},10,0.00,35,0.00", maxY + 300.f, kHiddenLayoutGroup);
 
+        // Identify interior filler blocks (blocks surrounded on top & bottom) and group them into up to 6x2 Mega-Designs!
+        std::unordered_set<CellCoord, CellHash> fillerSet;
+        for (auto const& c : solidGrid) {
+            if (solidGrid.contains({c.gx, c.gy + 1}) && solidGrid.contains({c.gx, c.gy - 1})) {
+                fillerSet.insert(c);
+            }
+        }
+
+        std::unordered_set<CellCoord, CellHash> claimedMega;
+        std::vector<CellCoord> sortedFillers(fillerSet.begin(), fillerSet.end());
+        std::sort(sortedFillers.begin(), sortedFillers.end(), [](CellCoord const& a, CellCoord const& b) {
+            return (a.gy != b.gy) ? (a.gy < b.gy) : (a.gx < b.gx);
+        });
+
+        int megaVariant = 0;
+        for (auto const& start : sortedFillers) {
+            if (claimedMega.contains(start)) continue;
+
+            // Expand width up to 6 tiles
+            int w = 1;
+            while (w < 6 && fillerSet.contains({start.gx + w, start.gy}) && !claimedMega.contains({start.gx + w, start.gy})) {
+                ++w;
+            }
+
+            // Expand height up to 2 tiles if full width matches
+            int h = 1;
+            if (w >= 2) {
+                bool row2Ok = true;
+                for (int dx = 0; dx < w; ++dx) {
+                    CellCoord c2{start.gx + dx, start.gy + 1};
+                    if (!fillerSet.contains(c2) || claimedMega.contains(c2)) {
+                        row2Ok = false;
+                        break;
+                    }
+                }
+                if (row2Ok) h = 2;
+            }
+
+            if (w >= 3) {
+                for (int dx = 0; dx < w; ++dx) {
+                    for (int dy = 0; dy < h; ++dy) {
+                        claimedMega.insert({start.gx + dx, start.gy + dy});
+                    }
+                }
+
+                float cx = (start.gx + (w - 1) * 0.5f) * kGridSize + 15.f;
+                float cy = (start.gy + (h - 1) * 0.5f) * kGridSize + 15.f;
+                float spanW = static_cast<float>(w);
+                float spanH = static_cast<float>(h);
+
+                // Massive continuous Mega-Filler Design spanning W x H tiles!
+                appendPart(batch, Obj::GlowOrb, cx, cy, 0.f, spanW * 1.15f, spanH * 1.35f, -5, LB3, channelFor(Slot::Glow), 0, true);
+                appendPart(batch, Obj::BevelBlock, cx, cy, 0.f, spanW * 0.94f, spanH * 0.90f, -2, LB2, channelFor(Slot::Shadow), 0, true);
+                appendPart(batch, Obj::RimLine, cx, cy + (spanH * 13.5f), 0.f, spanW * 0.96f, 0.10f, 3, LB1, channelFor(Slot::Accent1), 0, true);
+                appendPart(batch, Obj::RimLine, cx, cy - (spanH * 13.5f), 0.f, spanW * 0.96f, 0.10f, 3, LB1, channelFor(Slot::Accent1), 0, true);
+
+                float diagAngle = std::atan2(spanH, spanW) * 180.f / 3.14159265f;
+                float diagLen = std::hypot(spanW, spanH) * 0.92f;
+                if (megaVariant % 2 == 0) {
+                    // Giant X-truss + glowing core emblem
+                    appendPart(batch, Obj::LineBeam, cx, cy, diagAngle, diagLen, 0.14f, 1, LB1, channelFor(Slot::Outline), 0, true);
+                    appendPart(batch, Obj::LineBeam, cx, cy, -diagAngle, diagLen, 0.14f, 1, LB1, channelFor(Slot::Outline), 0, true);
+                    appendPart(batch, Obj::StarCross, cx, cy, 45.f, spanH * 0.65f, spanH * 0.65f, 4, LB1, channelFor(Slot::Highlight), 0, true);
+                } else {
+                    // Massive glowing core conduit + twin vertical pillars
+                    appendPart(batch, Obj::LineBeam, cx, cy, 0.f, spanW * 0.90f, 0.22f, 1, LB1, channelFor(Slot::Accent1), 0, true);
+                    appendPart(batch, Obj::LineBeam, cx, cy, 0.f, spanW * 0.88f, 0.07f, 2, LB1, channelFor(Slot::Highlight), 0, true);
+                    appendPart(batch, Obj::BevelBlock, cx, cy, 45.f, spanH * 0.68f, spanH * 0.68f, 3, LB1, channelFor(Slot::Accent2), 0, true);
+                }
+                ++megaVariant;
+            }
+        }
         std::vector<const BlockDesign*> topDesigns, bottomDesigns, anyDesigns;
         for (auto const& d : designs) {
             if (d.exposure == Exposure::Top) topDesigns.push_back(&d);
@@ -222,7 +318,7 @@ namespace adm {
 
         std::unordered_map<CellCoord, size_t, CellHash> chosenDesignIndex;
 
-        // 1. Full Blocks (with non-repetitive design cycling & mirroring)
+        // 1. Full Blocks (skipping internal detail on blocks already covered by a 6x2 Mega-Design)
         for (size_t i = 0; i < solidBlocks.size(); ++i) {
             auto* block = solidBlocks.at(i);
             auto pos = block->getPosition();
@@ -236,7 +332,7 @@ namespace adm {
 
             appendPart(batch, Obj::SolidBlock, pos.x, pos.y, 0.f, 1.0f, 1.0f, -4, LB3, channelFor(Slot::Base), 0, true);
 
-            if (unitDist(rng) <= density) {
+            if (!claimedMega.contains({gx, gy}) && unitDist(rng) <= density) {
                 const std::vector<const BlockDesign*>* pool = &anyDesigns;
                 if (expTop && !topDesigns.empty()) {
                     pool = &topDesigns;
@@ -290,7 +386,7 @@ namespace adm {
             if (expRight) appendPart(batch, Obj::RimLine, pos.x + 14.0f, pos.y, 90.f, 1.0f, rimThick, 6, LB1, outCol, 0, true);
         }
 
-        // 2. Half Slabs (multi-layered slab body + inner core + glowing top rim)
+        // 2. Half Slabs
         for (size_t i = 0; i < slabs.size(); ++i) {
             auto* slab = slabs.at(i);
             auto pos = slab->getPosition();
@@ -300,14 +396,14 @@ namespace adm {
             bool fx = slab->isFlipX();
             bool fy = slab->isFlipY();
 
-            appendPart(batch, Obj::GlowOrb, pos.x, pos.y, rot, 1.15f * sx * preset.atmosphere.glowScale, 0.70f * sy * preset.atmosphere.glowScale, -6, LB4, channelFor(Slot::Glow), 0, true);
+            appendPart(batch, Obj::GlowOrb, pos.x, pos.y, rot, 1.25f * sx * preset.atmosphere.glowScale, 0.78f * sy * preset.atmosphere.glowScale, -6, LB4, channelFor(Slot::Glow), 0, true);
             appendPart(batch, Obj::HalfSlab, pos.x, pos.y, rot, sx, sy, -3, LB3, channelFor(Slot::Base), 0, true, fx, fy);
             appendPart(batch, Obj::HalfSlab, pos.x, pos.y, rot, 0.86f * sx, 0.76f * sy, -1, LB2, channelFor(Slot::Fill), 0, true, fx, fy);
-            appendPart(batch, Obj::LineBeam, pos.x, pos.y, rot, 0.88f * sx, 0.08f * sy, 2, LB1, (i % 2 == 0) ? channelFor(Slot::Accent1) : channelFor(Slot::Detail), 0, true);
-            appendPart(batch, Obj::RimLine, pos.x, pos.y + (fy ? -6.5f : 6.5f), rot, 0.98f * sx, 0.09f * sy, 5, LB1, channelFor(Slot::Highlight), 0, true);
+            appendPart(batch, Obj::LineBeam, pos.x, pos.y, rot, 0.88f * sx, 0.09f * sy, 2, LB1, (i % 2 == 0) ? channelFor(Slot::Accent1) : channelFor(Slot::Detail), 0, true);
+            appendPart(batch, Obj::RimLine, pos.x, pos.y + (fy ? -6.5f : 6.5f), rot, 0.98f * sx, 0.10f * sy, 5, LB1, channelFor(Slot::Highlight), 0, true);
         }
 
-        // 3. 45-Degree Slopes (matching 45-deg triangle fill + bevel sheen + glowing hypotenuse)
+        // 3. 45-Degree Slopes
         for (size_t i = 0; i < slopes45.size(); ++i) {
             auto* slope = slopes45.at(i);
             auto pos = slope->getPosition();
@@ -317,14 +413,14 @@ namespace adm {
             bool fx = slope->isFlipX();
             bool fy = slope->isFlipY();
 
-            appendPart(batch, Obj::GlowOrb, pos.x, pos.y, rot, 1.25f * sx * preset.atmosphere.glowScale, 1.25f * sy * preset.atmosphere.glowScale, -6, LB4, channelFor(Slot::Glow), 0, true);
+            appendPart(batch, Obj::GlowOrb, pos.x, pos.y, rot, 1.35f * sx * preset.atmosphere.glowScale, 1.35f * sy * preset.atmosphere.glowScale, -6, LB4, channelFor(Slot::Glow), 0, true);
             appendPart(batch, Obj::Slope45, pos.x, pos.y, rot, sx, sy, -3, LB3, channelFor(Slot::Base), 0, true, fx, fy);
             appendPart(batch, Obj::Slope45, pos.x, pos.y, rot, 0.82f * sx, 0.82f * sy, -1, LB2, channelFor(Slot::Fill), 0, true, fx, fy);
             appendPart(batch, Obj::Slope45, pos.x, pos.y, rot, 0.56f * sx, 0.56f * sy, 1, LB2, (i % 2 == 0) ? channelFor(Slot::Detail) : channelFor(Slot::Accent1), 0, true, fx, fy);
-            appendPart(batch, Obj::StarCross, pos.x, pos.y, rot + 45.f, 0.22f * sx, 0.22f * sy, 4, LB1, channelFor(Slot::Highlight), 0, true);
+            appendPart(batch, Obj::StarCross, pos.x, pos.y, rot + 45.f, 0.24f * sx, 0.24f * sy, 4, LB1, channelFor(Slot::Highlight), 0, true);
         }
 
-        // 4. 2x1 High Slopes (matching 2x1 triangle fill + layered core + glowing edge)
+        // 4. 2x1 High Slopes
         for (size_t i = 0; i < slopesHigh.size(); ++i) {
             auto* slope = slopesHigh.at(i);
             auto pos = slope->getPosition();
@@ -334,28 +430,29 @@ namespace adm {
             bool fx = slope->isFlipX();
             bool fy = slope->isFlipY();
 
-            appendPart(batch, Obj::GlowOrb, pos.x, pos.y, rot, 1.65f * sx * preset.atmosphere.glowScale, 1.15f * sy * preset.atmosphere.glowScale, -6, LB4, channelFor(Slot::Glow), 0, true);
+            appendPart(batch, Obj::GlowOrb, pos.x, pos.y, rot, 1.75f * sx * preset.atmosphere.glowScale, 1.25f * sy * preset.atmosphere.glowScale, -6, LB4, channelFor(Slot::Glow), 0, true);
             appendPart(batch, Obj::SlopeHigh, pos.x, pos.y, rot, sx, sy, -3, LB3, channelFor(Slot::Base), 0, true, fx, fy);
             appendPart(batch, Obj::SlopeHigh, pos.x, pos.y, rot, 0.84f * sx, 0.80f * sy, -1, LB2, channelFor(Slot::Fill), 0, true, fx, fy);
             appendPart(batch, Obj::SlopeHigh, pos.x, pos.y, rot, 0.58f * sx, 0.54f * sy, 1, LB2, (i % 2 == 0) ? channelFor(Slot::Accent1) : channelFor(Slot::Accent2), 0, true, fx, fy);
-            appendPart(batch, Obj::StarCross, pos.x, pos.y, rot + 26.5f, 0.24f * sx, 0.24f * sy, 4, LB1, channelFor(Slot::Highlight), 0, true);
+            appendPart(batch, Obj::StarCross, pos.x, pos.y, rot + 26.5f, 0.26f * sx, 0.26f * sy, 4, LB1, channelFor(Slot::Highlight), 0, true);
         }
-
-        // 5. Spikes (glowing halo + sharp outer rim + colored inner core + bright tip)
+        // 5. Spikes (preserves rotation AND X/Y flips so ceiling spikes always point down!)
         for (auto* spike : spikes) {
             auto pos = spike->getPosition();
             float rot = spike->getRotation();
             float sx = std::abs(spike->getScaleX());
             float sy = std::abs(spike->getScaleY());
+            bool fx = spike->isFlipX();
+            bool fy = spike->isFlipY();
             int id = spike->m_objectID;
 
-            appendPart(batch, Obj::GlowOrb, pos.x, pos.y, rot, 0.95f * sx * preset.atmosphere.glowScale, 0.95f * sy * preset.atmosphere.glowScale, -4, LB3, channelFor(Slot::Glow), 0, true);
-            appendPart(batch, id, pos.x, pos.y, rot, sx, sy, 2, LB1, channelFor(Slot::Outline), 0, true);
-            appendPart(batch, id, pos.x, pos.y, rot, 0.68f * sx, 0.68f * sy, 4, LB1, channelFor(Slot::Accent1), 0, true);
-            appendPart(batch, id, pos.x, pos.y, rot, 0.34f * sx, 0.34f * sy, 6, LB1, channelFor(Slot::Highlight), 0, true);
+            appendPart(batch, Obj::GlowOrb, pos.x, pos.y, rot, 1.05f * sx * preset.atmosphere.glowScale, 1.05f * sy * preset.atmosphere.glowScale, -4, LB3, channelFor(Slot::Glow), 0, true, fx, fy);
+            appendPart(batch, id, pos.x, pos.y, rot, sx, sy, 2, LB1, channelFor(Slot::Outline), 0, true, fx, fy);
+            appendPart(batch, id, pos.x, pos.y, rot, 0.68f * sx, 0.68f * sy, 4, LB1, channelFor(Slot::Accent1), 0, true, fx, fy);
+            appendPart(batch, id, pos.x, pos.y, rot, 0.34f * sx, 0.34f * sy, 6, LB1, channelFor(Slot::Highlight), 0, true, fx, fy);
         }
 
-        // 6. Saws (wide glowing aura + outer gear + counter-rotated inner blade + star core)
+        // 6. Saws
         for (auto* saw : saws) {
             auto pos = saw->getPosition();
             float rot = saw->getRotation();
@@ -363,61 +460,73 @@ namespace adm {
             float sy = std::abs(saw->getScaleY());
             int id = saw->m_objectID;
 
-            appendPart(batch, Obj::GlowOrb, pos.x, pos.y, 0.f, 1.55f * sx * preset.atmosphere.glowScale, 1.55f * sy * preset.atmosphere.glowScale, -5, LB3, channelFor(Slot::Glow), 0, true);
+            appendPart(batch, Obj::GlowOrb, pos.x, pos.y, 0.f, 1.65f * sx * preset.atmosphere.glowScale, 1.65f * sy * preset.atmosphere.glowScale, -5, LB3, channelFor(Slot::Glow), 0, true);
             appendPart(batch, id, pos.x, pos.y, rot, sx, sy, 1, LB1, channelFor(Slot::Outline), 0, true);
             appendPart(batch, id, pos.x, pos.y, rot + 22.5f, 0.72f * sx, 0.72f * sy, 3, LB1, channelFor(Slot::Accent1), 0, true);
-            appendPart(batch, Obj::StarCross, pos.x, pos.y, 0.f, 0.48f * sx, 0.48f * sy, 6, LB1, channelFor(Slot::Highlight), 0, true);
+            appendPart(batch, Obj::StarCross, pos.x, pos.y, 0.f, 0.50f * sx, 0.50f * sy, 6, LB1, channelFor(Slot::Highlight), 0, true);
         }
 
-        // 7. 3-Layer Parallax Background Silhouettes (Distant Peaks & Glowing Ridges)
-        if (options.semiBackgrounds) {
-            float spanStart = std::max(0.f, minX - 90.f);
-            float spanEnd = maxX + 180.f;
+        // 7. Custom Hell Background (ACHERON STYLE ONLY!)
+        if (options.semiBackgrounds && options.style == StyleId::Acheron) {
+            float spanStart = std::max(0.f, minX - 120.f);
+            float spanEnd = maxX + 240.f;
             float baseGroundY = std::max(45.f, minY - 30.f);
 
-            std::uniform_real_distribution<float> stepDist(150.f, 230.f);
-            std::uniform_real_distribution<float> spireH(3.2f, 6.0f);
-            std::uniform_real_distribution<float> spireW(0.45f, 0.85f);
+            std::uniform_real_distribution<float> stepDist(140.f, 210.f);
+            std::uniform_real_distribution<float> spireH(4.2f, 7.2f);
+            std::uniform_real_distribution<float> spireW(0.55f, 1.05f);
 
-            for (float x = spanStart; x <= spanEnd; x += stepDist(rng)) {
+            int idx = 0;
+            for (float x = spanStart; x <= spanEnd; x += stepDist(rng), ++idx) {
                 float h = spireH(rng);
                 float w = spireW(rng);
 
-                appendPart(batch, Obj::LineBeam, x, baseGroundY + (h * 15.f), 90.f, h * 1.25f, w * 1.6f, -18, LB4, channelFor(Slot::Shadow), 0, true);
-                appendPart(batch, Obj::LineBeam, x + 42.f, baseGroundY + (h * 12.f), 90.f, h, w * 1.15f, -14, LB3, channelFor(Slot::Detail), 0, true);
-                appendPart(batch, Obj::LineBeam, x + 38.f, baseGroundY + (h * 12.f), 90.f, h * 0.96f, 0.14f, -12, LB3, channelFor(Slot::Accent1), 0, true);
-                appendPart(batch, Obj::GlowOrb, x + 42.f, baseGroundY + (h * 14.f), 0.f, 1.9f, 1.9f, -19, LB4, channelFor(Slot::Glow), 0, true);
+                appendPart(batch, Obj::LineBeam, x, baseGroundY + (h * 16.f), 90.f, h * 1.35f, w * 1.8f, -18, LB4, channelFor(Slot::Shadow), 0, true);
+                appendPart(batch, Obj::LineBeam, x + 46.f, baseGroundY + (h * 13.f), 90.f, h, w * 1.2f, -14, LB3, channelFor(Slot::Fill), 0, true);
+                appendPart(batch, Obj::LineBeam, x + 42.f, baseGroundY + (h * 13.f), 90.f, h * 0.96f, 0.16f, -12, LB3, channelFor(Slot::Accent1), 0, true);
+                appendPart(batch, Obj::CloudPuff, x + 20.f, baseGroundY + 25.f, 0.f, 2.8f, 1.1f, -16, LB4, channelFor(Slot::Accent2), 0, true);
+                appendPart(batch, Obj::GlowOrb, x + 45.f, baseGroundY + (h * 15.f), 0.f, 2.6f, 2.6f, -19, LB4, channelFor(Slot::Glow), 0, true);
+
+                if (idx % 2 == 0) {
+                    float skyY = baseGroundY + (h * 26.f) + 45.f;
+                    appendPart(batch, Obj::GlowOrb, x + 24.f, skyY, 0.f, 2.2f, 2.2f, -17, LB4, channelFor(Slot::Accent1), 0, true);
+                    appendPart(batch, Obj::BevelBlock, x + 24.f, skyY, 45.f, 1.15f, 1.15f, -15, LB4, channelFor(Slot::Shadow), 0, true);
+                    appendPart(batch, Obj::StarCross, x + 24.f, skyY, 45.f, 0.55f, 0.55f, -13, LB3, channelFor(Slot::Highlight), 0, true);
+                }
             }
         }
-
-        // 8. Rich Multi-Object Air Deco Clusters (Snowflakes, Crystal Shards & Nebula Motes)
+        // 8. Upgraded Safe-Zone Air Deco (Slopes + Beveled Blocks + Glowing Arrows + Halo)
         if (options.safeZoneAirDeco) {
             int minGX = static_cast<int>(std::floor(minX / kGridSize));
             int maxGX = static_cast<int>(std::ceil(maxX / kGridSize)) + 2;
             int minGY = std::max(2, static_cast<int>(std::floor(minY / kGridSize)) - 2);
             int maxGY = static_cast<int>(std::ceil(maxY / kGridSize)) + 5;
 
-            std::uniform_real_distribution<float> rotDist(0.f, 90.f);
-            std::uniform_real_distribution<float> sizeDist(0.24f, 0.42f);
+            std::uniform_real_distribution<float> sizeDist(0.42f, 0.65f);
+            int clusterIdx = 0;
 
-            for (int gx = minGX; gx <= maxGX; gx += 4) {
-                for (int gy = minGY; gy <= maxGY; gy += 4) {
+            for (int gx = minGX; gx <= maxGX; gx += 5) {
+                for (int gy = minGY; gy <= maxGY; gy += 5) {
                     if (safeZoneGrid.contains({gx, gy})) continue;
-                    if (unitDist(rng) > 0.36f) continue;
+                    if (unitDist(rng) > 0.34f) continue;
 
                     float wx = gx * kGridSize + 15.f;
                     float wy = gy * kGridSize + 15.f;
                     float s = sizeDist(rng);
-                    float r = rotDist(rng);
 
                     appendPart(batch, Obj::GlowOrb, wx, wy, 0.f, s * 2.8f, s * 2.8f, -8, LB4, channelFor(Slot::Glow), 0, true);
-                    appendPart(batch, Obj::BevelBlock, wx, wy, r, s * 0.85f, s * 0.85f, -6, LB3, channelFor(Slot::Detail), 0, true);
-                    appendPart(batch, Obj::StarCross, wx, wy, r, s * 1.15f, s * 1.15f, -4, LB3, channelFor(Slot::Accent1), 0, true);
-                    appendPart(batch, Obj::StarCross, wx, wy, r + 45.f, s * 0.75f, s * 0.75f, -3, LB3, channelFor(Slot::Highlight), 0, true);
 
-                    if (options.style == StyleId::SnowGlacial || options.style == StyleId::ThinkingSpaceII) {
-                        appendPart(batch, Obj::CloudPuff, wx + 8.f, wy - 6.f, 0.f, s * 1.35f, s * 0.78f, -7, LB4, channelFor(Slot::Accent2), 0, true);
+                    if (clusterIdx % 2 == 0) {
+                        appendPart(batch, Obj::BevelBlock, wx, wy, 0.f, s, s, -5, LB3, channelFor(Slot::Shadow), 0, true);
+                        appendPart(batch, Obj::Slope45, wx, wy + (s * 24.f), 0.f, s, s * 0.85f, -4, LB3, channelFor(Slot::Detail), 0, true, false, false);
+                        appendPart(batch, Obj::Slope45, wx, wy - (s * 24.f), 0.f, s, s * 0.85f, -4, LB3, channelFor(Slot::Detail), 0, true, true, true);
+                        appendGlowArrow(batch, wx + (s * 22.f), wy, 0.f, s * 0.85f, channelFor(Slot::Accent1), channelFor(Slot::Highlight));
+                    } else {
+                        appendPart(batch, Obj::BevelBlock, wx, wy, 45.f, s * 0.95f, s * 0.95f, -5, LB3, channelFor(Slot::Fill), 0, true);
+                        appendPart(batch, Obj::StarCross, wx, wy, 45.f, s * 0.65f, s * 0.65f, -3, LB3, channelFor(Slot::Highlight), 0, true);
+                        appendGlowArrow(batch, wx, wy + (s * 24.f), 45.f, s * 0.80f, channelFor(Slot::Accent2), channelFor(Slot::Glow));
                     }
+                    ++clusterIdx;
                 }
             }
         }
@@ -485,7 +594,6 @@ namespace adm {
                 }
             }
 
-            // Hide original layout objects (preserving 100% of hitboxes & slopes)
             for (auto* obj : solidBlocks) hideLayoutObject(obj);
             for (auto* obj : slabs) hideLayoutObject(obj);
             for (auto* obj : slopes45) hideLayoutObject(obj);

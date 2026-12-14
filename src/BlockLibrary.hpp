@@ -645,7 +645,7 @@ inline const std::vector<BlockDesign>& acheron() {
 }
 
 // ===== Acheron background deco (parallax) =====
-struct BgPiece { int type; float x, y, rot, w, h; int role; };
+struct BgPiece { int type; float x, y, rot, w, h; slot role; };
 struct BgLayer { const char* name; int zLayer; float speed; std::vector<BgPiece> pieces; };
 inline const std::vector<BgLayer>& acheronBackground() {
     static const std::vector<BgLayer> v = {
